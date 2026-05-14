@@ -1,3 +1,5 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -133,24 +135,31 @@
         
         <!-- Profile Icon -->
       <!-- Navigation Profile Button -->
-<button id="navProfileBtn" onclick="toggleVault()" 
-    class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 text-white hover:bg-red-500 text-sm font-black transition-all border border-slate-700">
-    
-    {# 1. Check if user exists and is logged in #}
-    {% if user and user.is_authenticated %}
-        
-        {# 2. Handle Guest User Case #}
-        {% if user.username == "Guest_User" or user.is_guest %}
-            G
-        {% else %}
-            {# 3. Standard Jinja2 Slicing (No colons) #}
-            {{ user.first_name[0]|upper if user.first_name else '' }}{{ user.last_name[0]|upper if user.last_name else '' }}
-        {% endif %}
+<button id="navProfileBtn"
+class="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white font-black text-lg shadow-xl hover:scale-110 transition-all duration-300 overflow-hidden">
+
+{% if request.user.is_authenticated %}
+
+    {% if request.user.first_name and request.user.last_name %}
+
+        {{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+
+    {% elif request.user.first_name %}
+
+        {{ request.user.first_name|slice:":2"|upper }}
 
     {% else %}
-        {# 4. Default Icon for logged out users #}
-        👤
+
+        {{ request.user.username|slice:":2"|upper }}
+
     {% endif %}
+
+{% else %}
+
+    U
+
+{% endif %}
+
 </button>
 <!-- Preference Modal (Add this to the end of your body) -->
 <div id="prefModal" class="fixed inset-0 bg-black/80 z-[10000] hidden flex items-center justify-center p-4">
@@ -299,7 +308,7 @@ register: () => `
 
         <!-- ALIGNMENT FIXED HERE -->
         <div class="flex flex-col gap-2 pt-2">
-            <button onclick="window.DoodleApp.setView('login')" 
+            <button onclick="setView('login')"
                 class="text-[10px] text-slate-400 hover:text-white uppercase font-black text-left w-fit">
                 Already Registered? Login
             </button>
@@ -342,7 +351,7 @@ login: () => `
             </button>
         </div>
 
-        <button onclick="window.DoodleApp.setView('register')" 
+        <button onclick="setView('register')"
             class="text-[10px] text-slate-400 hover:text-white uppercase font-black pt-2 block">
             New here? Create Account
         </button>
@@ -1292,8 +1301,8 @@ function toggleFilter(filterId) {
     <!-- 3. SCRIPTS AT THE VERY END -->
     <!-- Move these to the VERY BOTTOM of your index.html, just before </body> -->
 <!-- Use Flask's url_for to point to the static folder -->
-<script src="{{ url_for('static', filename='ultra.js') }}"></script>
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script src="{% static 'ultra.js' %}"></script>
+<script src="{% static 'script.js' %}"></script>
 <div id="prefModal" class="fixed inset-0 bg-black/90 z-[10000] hidden flex items-center justify-center p-4">
 </div>
 </body>

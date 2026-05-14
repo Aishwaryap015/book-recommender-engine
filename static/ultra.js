@@ -33,20 +33,31 @@ window.submitRegister = async () => {
     const res = await fetch('/api/register/', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-            first: document.getElementById('reg-first').value,
-            last: document.getElementById('reg-last').value,
-            email: document.getElementById('reg-email').value,
-            pass: p1
-        })
+       body: JSON.stringify({
+    first: document.getElementById('reg-first').value,
+    last: document.getElementById('reg-last').value,
+    email: document.getElementById('reg-email').value,
+    pass: p1,
+    confirm: p2
+})
     });
 
-    if (res.ok) {
-        showPopup("USER REGISTERED!", () => {
-            document.getElementById('vaultModal').classList.add('hidden'); // Close login/reg
-            document.getElementById('prefModal').classList.remove('hidden'); // Open Book Pick
-        });
-    }
+  const data = await res.json();
+
+console.log(data);
+
+if (res.ok) {
+
+    showPopup("USER REGISTERED!", () => {
+        document.getElementById('vaultModal').classList.add('hidden');
+        document.getElementById('prefModal').classList.remove('hidden');
+    });
+
+} else {
+
+    alert(data.message || "Registration failed");
+
+}
 };
 
 // 4. Preference Logic (Pick 3)

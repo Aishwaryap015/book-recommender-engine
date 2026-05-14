@@ -71,7 +71,13 @@ window.submitRegister = async function() {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': getCookie('csrftoken')
             },
-            body: JSON.stringify({ first, last, email, pass })
+           body: JSON.stringify({
+    first,
+    last,
+    email,
+    pass,
+    confirm
+})
         });
 
         if (response.ok) {

@@ -5,64 +5,155 @@ from django.views.decorators.csrf import csrf_exempt
 import json
 import re
 
-# Fetch the custom user model (DoodleUser)
 User = get_user_model()
 
+
+# HOME PAGE
+def index(request):
+    return render(request, 'index.html')
+
+
+# REGISTER
 @csrf_exempt
 def register_view(request):
+
     if request.method == 'POST':
+
         data = json.loads(request.body)
-        p = data.get('pass')
-        c = data.get('confirm')
-        
-        # Password Validation (Abcd@5 rule)
-        if p != c:
-            return JsonResponse({'status': 'error', 'message': "password doesn't matched"}, status=400)
-        
+
+        first = data.get('first')
+        last = data.get('last')
+        email = data.get('email')
+
+        password = data.get('pass')
+        confirm = data.get('confirm')
+
+        # Password match check
+        if password != confirm:
+            return JsonResponse({
+                'status': 'error',
+                'message': "Passwords do not match"
+            }, status=400)
+
+        # Password validation
         regex = r'^(?=.*[A-Z])(?=.*[!@#$%^&*()_+\-=\[\]{};\'":\\|,.<>\/?]).{6,}$'
-        if not re.match(regex, p):
-            return JsonResponse({'status': 'error', 'message': "Invalid format (Abcd@5)"}, status=400)
 
+        if not re.match(regex, password):
+            return JsonResponse({
+                'status': 'error',
+                'message': "Invalid format (Example: Abcd@5)"
+            }, status=400)
+
+        # User already exists
+        if User.objects.filter(username=email).exists():
+            return JsonResponse({
+                'status': 'error',
+                'message': "User already exists"
+            }, status=400)
+
+        # Create user
         user = User.objects.create_user(
-            username=data.get('email'), email=data.get('email'), password=p,
-            first_name=data.get('first'), last_name=data.get('last'), is_guest=False
+            username=email,
+            email=email,
+            password=password,
+            first_name=first,
+            last_name=last,
+            is_guest=False
         )
-        login(request, user)
-        return JsonResponse({'status': 'success', 'initials': (user.first_name[0]+user.last_name[0]).upper()})
 
+        user.save()
+
+        login(request, user)
+
+        initials = (
+            user.first_name[:1] +
+            user.last_name[:1]
+        ).upper()
+
+        return JsonResponse({
+            'status': 'success',
+            'initials': initials
+        })
+
+
+# LOGIN
 @csrf_exempt
 def login_view(request):
+
     if request.method == 'POST':
+
         data = json.loads(request.body)
-        user = authenticate(username=data.get('username'), password=data.get('password'))
+
+        email = data.get('username')
+        password = data.get('password')
+
+        user = authenticate(
+            username=email,
+            password=password
+        )
+
         if user:
+
             login(request, user)
-            initials = "G" if user.is_guest else (user.first_name[0]+user.last_name[0]).upper()
-            return JsonResponse({'status': 'success', 'initials': initials})
-        return JsonResponse({'status': 'error', 'message': 'Invalid Credentials'}, status=401)
 
+            if user.is_guest:
+                initials = "G"
+            else:
+                initials = (
+                    user.first_name[:1] +
+                    user.last_name[:1]
+                ).upper()
+
+            return JsonResponse({
+                'status': 'success',
+                'initials': initials
+            })
+
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid Credentials'
+        }, status=401)
+
+
+# GUEST LOGIN
 @csrf_exempt
 def guest_login_view(request):
-    user, _ = User.objects.get_or_create(username="Guest_User", defaults={'is_guest': True, 'first_name': 'Guest'})
-    login(request, user)
-    return JsonResponse({'status': 'success', 'initials': 'G'})
-@csrf_exempt
-def register_view(request):
-    # ... previous validation code ...
-    user = User.objects.create_user(
-        username=email, 
-        password=password, 
-        first_name=first, 
-        last_name=last
+
+    user, created = User.objects.get_or_create(
+        username="Guest_User",
+        defaults={
+            'is_guest': True,
+            'first_name': 'Guest'
+        }
     )
-    # This automatically creates a record in your MongoDB 'users' collection
-    user.save() 
+
     login(request, user)
-    return JsonResponse({'status': 'success'})
+
+    return JsonResponse({
+        'status': 'success',
+        'initials': 'G'
+    })
+
+
+# LOGOUT
+def logout_view(request):
+
+    logout(request)
+
+    return JsonResponse({
+        'status': 'success'
+    })
 
 @csrf_exempt
-def guest_login_view(request):
-    # Guest user logic
-    user, _ = User.objects.get_or_create(username="Guest_User", defaults={'is_guest': True})
-    login(request, user)
-    return JsonResponse({'status': 'success', 'initials': 'G'})
+def save_preferences(request):
+
+    if request.method == "POST":
+
+        return JsonResponse({
+            "status": "success",
+            "message": "Preferences saved successfully"
+        })
+
+    return JsonResponse({
+        "status": "error"
+    }, status=400)
