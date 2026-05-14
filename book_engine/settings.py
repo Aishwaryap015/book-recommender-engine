@@ -58,14 +58,13 @@ WSGI_APPLICATION = 'book_engine.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'djongo',
-        'NAME': 'bookai_db',
-        'ENFORCE_SCHEMA': False,
+        'NAME': 'book_recommender_db',
         'CLIENT': {
-            'host': 'mongodb://localhost:27017/',
+            'host': '127.0.0.1',
+            'port': 27017,
         }
     }
 }
-
 # Password validation
 # Note: We keep these active to support your alphanumeric/special char requirements
 AUTH_PASSWORD_VALIDATORS = [

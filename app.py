@@ -89,19 +89,15 @@ def format_for_ui(df):
 
 @app.route('/')
 def home():
-    """Main dashboard route displaying categorized book sections."""
-    if data.empty:
-        return "Critical Error: Data not loaded. Check your data/Books.csv path."
-    
     # Selecting books for the different sections of your template
     trending = format_for_ui(data.sample(12))
     popular = format_for_ui(data.sample(8))
     arrivals = format_for_ui(data.sort_values(by='year', ascending=False).head(10))
     
-    return render_template("index.html", 
+    return render_template("index.html", user=None, user=None, 
                            trending=trending, 
                            popular=popular, 
-                           arrivals=arrivals)
+                           arrivals=arrivals, user=None)
 
 @app.route('/chat', methods=['POST'])
 def chat():
@@ -134,4 +130,4 @@ def logout():
 # --- 🚀 SERVER START ---
 if __name__ == "__main__":
     # Ensure the app runs in debug mode for development
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=8000)
