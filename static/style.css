@@ -1,0 +1,95 @@
+/* ---------- BODY ---------- */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+}
+
+/* ---------- NAVBAR ---------- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 15px 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* ---------- SEARCH ---------- */
+.search-bar input {
+    padding: 8px;
+    width: 250px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+#carousel {
+    display: flex;
+    width: 100%;
+}
+
+#carousel img {
+    width: 100%;
+    flex-shrink: 0;
+}
+/* ---------- BUTTON ---------- */
+.login-btn {
+    background: red;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+}
+
+/* ---------- HERO ---------- */
+.hero {
+    background: linear-gradient(to right, #ff416c, #ff4b2b);
+    color: white;
+    text-align: center;
+    padding: 50px;
+}
+
+/* ---------- SECTION ---------- */
+.section {
+    padding: 20px;
+}
+
+/* ---------- CAROUSEL ---------- */
+.carousel {
+    display: flex;
+    overflow-x: auto;
+}
+
+/* ---------- CARD ---------- */
+.card {
+    background: white;
+    min-width: 180px;
+    margin: 10px;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card img {
+    width: 100%;
+}
+
+.card p {
+    padding: 10px;
+    font-size: 14px;
+}
+
+/* ---------- LOADER ---------- */
+#loader {
+    display: none;
+    text-align: center;
+    margin: 20px;
+}
