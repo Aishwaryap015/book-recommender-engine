@@ -1,9 +1,17 @@
+from django.contrib import admin
 from django.urls import path
-from core import views # or wherever your views.py is
+from core import views
 
 urlpatterns = [
+    # Admin Panel
+    path('admin/', admin.site.urls),
+
+    # Main Home Page
     path('', views.index, name='index'),
-    path('register/', views.register_view, name='register'), # MUST MATCH JS FETCH
-    path('api/login/', views.login_view, name='login'),
-    # ... other paths
+
+    # Unified Auth Paths
+    path('register/', views.register_view, name='register'),
+    path('login/', views.login_view, name='login'),  # Removed 'api/' to match standard fetch
+    path('guest-login/', views.guest_login_view, name='guest_login'),
+    path('logout/', views.logout_view, name='logout'),
 ]

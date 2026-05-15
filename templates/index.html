@@ -129,38 +129,86 @@
     // Start the effect
     window.onload = typeEffect;
 </script>
-<div class="flex items-center gap-6">
-        <!-- Gift Icon -->
-        <button class="text-slate-400 hover:text-red-500 transition-colors text-xl">🎁</button>
-        
-        <!-- Profile Icon -->
-      <!-- Navigation Profile Button -->
-<button id="navProfileBtn"
-class="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white font-black text-lg shadow-xl hover:scale-110 transition-all duration-300 overflow-hidden">
+<div class="flex items-center gap-6 ml-auto">
 
-{% if user.is_authenticated %}
+    <!-- Gift Icon -->
+    <button class="text-slate-400 hover:text-red-500 transition-colors text-xl">
+        🎁
+    </button>
 
-    {% if user.first_name and user.last_name %}
+    <!-- Profile Dropdown -->
+    <div class="relative group">
 
-        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+        <button
+            id="navProfileBtn"
+            class="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white font-black text-lg shadow-xl hover:scale-110 transition-all duration-300 overflow-hidden"
+        >
 
-    {% elif user.first_name %}
+            {% if user.is_authenticated %}
 
-        {{ user.first_name|slice:":2"|upper }}
+                {% if user.first_name and user.last_name %}
 
-    {% else %}
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
 
-        {{ user.username|slice:":2"|upper }}
+                {% elif user.first_name %}
 
-    {% endif %}
+                    {{ user.first_name|slice:":2"|upper }}
 
-{% else %}
+                {% else %}
 
-    U
+                    {{ user.username|slice:":2"|upper }}
 
-{% endif %}
+                {% endif %}
 
-</button>
+            {% else %}
+
+                U
+
+            {% endif %}
+
+        </button>
+
+        <!-- Dropdown Menu -->
+        {% if user.is_authenticated %}
+
+        <div class="absolute right-0 mt-3 w-52 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 overflow-hidden">
+
+            <div class="px-4 py-3 border-b border-slate-700">
+
+                <p class="text-[10px] uppercase tracking-widest text-slate-400">
+                    Logged in as
+                </p>
+
+                <p class="text-white text-sm font-semibold truncate">
+                    {{ user.username }}
+                </p>
+
+            </div>
+
+            <a
+                href="/logout/"
+                class="block px-4 py-3 text-sm text-red-400 hover:bg-slate-800 transition-colors"
+            >
+                🚪 Logout
+            </a>
+
+        </div>
+
+        {% else %}
+
+        <!-- Show Login button only if not authenticated -->
+        <button
+            onclick="openLoginModal()"
+            class="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-xl text-sm font-bold transition-all duration-300"
+        >
+            Login
+        </button>
+
+        {% endif %}
+
+    </div>
+
+</div>
 <!-- Preference Modal (Add this to the end of your body) -->
 <div id="prefModal" class="fixed inset-0 bg-black/80 z-[10000] hidden flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-white/10 p-6 rounded-3xl max-w-md w-full">
@@ -207,7 +255,7 @@ class="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-r 
         <!-- ========================================= -->
         <!-- MENU HEADER -->
         <!-- ========================================= -->
-        <div class="flex items-center justify-between p-3 border-b border-white/5">
+        <div class="flex items-center justify-start p-3 border-b border-white/5">
 
             <!-- Back Button -->
             <button id="backBtn" class="hidden text-[10px] font-black text-slate-400 hover:text-white tracking-widest flex items-center gap-1">
