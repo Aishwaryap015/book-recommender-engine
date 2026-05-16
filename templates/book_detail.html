@@ -1,0 +1,382 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ book.title }} | BookAI</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+
+        :root{
+            --accent-red:#ef4444;
+            --neural-dark:#0f172a;
+        }
+
+        body{
+            font-family:'Plus Jakarta Sans',sans-serif;
+            background:#f8fafc;
+        }
+
+        .glass-nav{
+            background:rgba(255,255,255,0.95);
+            backdrop-filter:blur(10px);
+        }
+
+        .hero-bg{
+            background:
+            linear-gradient(to right, rgba(2,6,23,.95), rgba(15,23,42,.75)),
+            url('https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=1600&auto=format&fit=crop');
+
+            background-size:cover;
+            background-position:center;
+        }
+
+        .book-glow{
+            box-shadow:
+            0 25px 50px rgba(0,0,0,.25),
+            0 0 50px rgba(239,68,68,.15);
+        }
+
+    </style>
+</head>
+
+<body class="overflow-x-hidden">
+
+<!-- TOP TICKER -->
+
+<div class="w-full bg-slate-950 py-2 overflow-hidden border-b border-white/5 relative flex items-center">
+
+    <div class="absolute left-0 z-20 bg-slate-950 px-6 h-full flex items-center border-r border-white/10">
+
+        <span class="text-red-500 text-[10px] font-black uppercase tracking-[0.3em]">
+            Neural Sync
+        </span>
+
+    </div>
+
+    <div class="flex whitespace-nowrap animate-[ticker_25s_linear_infinite]">
+
+        <p class="text-[11px] font-bold text-white uppercase tracking-[0.2em] flex items-center gap-12 px-12">
+
+            <span>🚀 BookAI Neural Engine Active</span>
+            <span>•</span>
+            <span>⚡ Quantum Reading Experience</span>
+            <span>•</span>
+            <span>🌐 1 Lakh+ Readers Connected</span>
+            <span>•</span>
+            <span>📚 Smart Recommendation System Enabled</span>
+
+        </p>
+
+    </div>
+
+</div>
+
+<style>
+
+@keyframes ticker{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-50%);}
+}
+
+</style>
+
+<!-- NAVBAR -->
+
+<nav class="glass-nav sticky top-0 z-[500] border-b border-slate-200 px-6 md:px-16 py-4 flex items-center justify-between">
+
+    <!-- LOGO -->
+    <div class="flex items-center gap-3 cursor-pointer"
+         onclick="window.location.href='/'">
+
+        <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/20">
+
+            <span class="text-white font-black text-xs">
+                AI
+            </span>
+
+        </div>
+
+        <div class="leading-none">
+
+            <span class="text-xl font-extrabold text-slate-900 tracking-tighter">
+                BookAI
+            </span>
+
+            <span class="block text-[8px] font-black text-slate-400 uppercase tracking-widest mt-0.5">
+                Enterprise v4.2
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- SEARCH -->
+    <div class="flex-1 flex justify-center px-6">
+
+        <div class="w-full max-w-2xl relative">
+
+            <input
+                type="text"
+                placeholder="Search for ISBN, Book Name..."
+                class="w-full bg-slate-100 border-none rounded-lg py-3 px-12 text-sm font-semibold outline-none focus:ring-2 focus:ring-yellow-400 transition-all"
+            >
+
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-30">
+                🔍
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="flex items-center justify-center gap-5 min-w-[170px]">
+
+        <button class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors text-xl rounded-full hover:bg-slate-100">
+            🎁
+        </button>
+
+        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white font-black text-lg shadow-xl">
+            U
+        </div>
+
+        <a href="/"
+           class="bg-slate-900 text-white px-5 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-500 transition-all">
+
+            ← Back
+
+        </a>
+
+    </div>
+
+</nav>
+
+<!-- HERO -->
+
+<section class="hero-bg h-[320px] relative overflow-hidden flex items-center">
+
+    <div class="max-w-7xl mx-auto px-6 md:px-16 w-full relative z-10">
+
+        <p class="uppercase text-red-500 font-black tracking-[0.3em] text-xs mb-5">
+            Featured Book
+        </p>
+
+        <h1 class="text-5xl md:text-7xl font-black text-white tracking-tighter leading-none max-w-4xl">
+
+            {{ book.title }}
+
+        </h1>
+
+        <p class="mt-6 text-slate-300 font-semibold text-lg">
+
+            By {{ book.author }}
+
+        </p>
+
+    </div>
+
+</section>
+
+<!-- MAIN CONTENT -->
+
+<section class="max-w-7xl mx-auto px-6 md:px-16 py-16">
+
+    <div class="grid lg:grid-cols-2 gap-16 items-start">
+
+        <!-- IMAGE -->
+
+        <div class="flex justify-center">
+
+            <div class="bg-white rounded-[2rem] p-8 shadow-2xl border border-slate-200 book-glow">
+
+                <img
+                    src="{{ book.image_url }}"
+                    alt="{{ book.title }}"
+                    class="w-full max-w-[380px] h-[560px] object-contain rounded-2xl"
+                >
+
+            </div>
+
+        </div>
+
+        <!-- DETAILS -->
+
+        <div>
+
+            <div class="flex items-center gap-4 mb-6">
+
+                <div class="bg-yellow-400 text-black px-5 py-2 rounded-xl font-black shadow-lg">
+                    ★ 4.8
+                </div>
+
+                <div class="bg-green-100 text-green-700 px-5 py-2 rounded-xl font-black text-sm">
+                    Bestseller
+                </div>
+
+            </div>
+
+            <h2 class="text-5xl font-black text-slate-900 leading-tight mb-6">
+
+                {{ book.title }}
+
+            </h2>
+
+            <p class="text-xl text-slate-500 font-semibold mb-8">
+
+                Written by {{ book.author }}
+
+            </p>
+
+            <div class="bg-white rounded-3xl p-8 shadow-xl border border-slate-200 mb-8">
+
+                <h3 class="text-xl font-black mb-5 text-slate-900 uppercase tracking-tight">
+                    About This Book
+                </h3>
+
+                <p class="text-slate-600 leading-relaxed text-lg">
+
+                    {{ book.description|default:"This book is one of the most popular and highly recommended titles available in our collection. Dive into an immersive reading experience filled with unforgettable storytelling, emotional depth, and engaging characters." }}
+
+                </p>
+
+            </div>
+
+            <!-- BUTTONS -->
+
+            <div class="flex flex-wrap gap-4">
+
+                <button class="bg-red-500 hover:bg-red-600 text-white px-10 py-4 rounded-2xl font-black shadow-2xl transition-all hover:scale-105">
+
+                    Add To Cart
+
+                </button>
+
+                <button class="bg-slate-900 hover:bg-black text-white px-10 py-4 rounded-2xl font-black transition-all hover:scale-105">
+
+                    Wishlist
+
+                </button>
+
+            </div>
+
+            <!-- EXTRA STATS -->
+
+            <div class="grid grid-cols-3 gap-4 mt-10">
+
+                <div class="bg-white rounded-2xl p-5 shadow-lg border border-slate-200">
+
+                    <p class="text-slate-400 text-xs uppercase font-black mb-2">
+                        Readers
+                    </p>
+
+                    <h4 class="text-2xl font-black text-slate-900">
+                        1M+
+                    </h4>
+
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-lg border border-slate-200">
+
+                    <p class="text-slate-400 text-xs uppercase font-black mb-2">
+                        Rating
+                    </p>
+
+                    <h4 class="text-2xl font-black text-slate-900">
+                        4.8
+                    </h4>
+
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-lg border border-slate-200">
+
+                    <p class="text-slate-400 text-xs uppercase font-black mb-2">
+                        Format
+                    </p>
+
+                    <h4 class="text-2xl font-black text-slate-900">
+                        Ebook
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer class="bg-[#FFD700] text-slate-900 pt-12 pb-6 px-6 md:px-16 mt-16 border-t border-black/5">
+
+    <div class="max-w-7xl mx-auto">
+
+        <div class="flex flex-col md:flex-row justify-between gap-10">
+
+            <div>
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <div class="bg-black text-[#FFD700] font-black p-2 rounded-lg w-10 h-10 flex items-center justify-center">
+                        D
+                    </div>
+
+                    <span class="font-black text-2xl tracking-tighter uppercase">
+                        The Doodles
+                    </span>
+
+                </div>
+
+                <p class="text-sm font-semibold opacity-70 max-w-md">
+
+                    Discover amazing books and futuristic reading experiences with BookAI.
+
+                </p>
+
+            </div>
+
+            <div class="flex gap-4">
+
+                <button class="w-12 h-12 rounded-full bg-black text-[#FFD700] font-black hover:scale-110 transition-all">
+                    f
+                </button>
+
+                <button class="w-12 h-12 rounded-full bg-black text-[#FFD700] font-black hover:scale-110 transition-all">
+                    X
+                </button>
+
+                <button class="w-12 h-12 rounded-full bg-black text-[#FFD700] font-black hover:scale-110 transition-all">
+                    ig
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="border-t border-black/10 mt-10 pt-5 flex justify-between items-center">
+
+            <p class="text-[10px] font-black uppercase tracking-widest">
+                © 2026 | Crafted with ❤️ by THE DOODLES
+            </p>
+
+            <div class="text-[9px] font-black opacity-30">
+                BOOKAI ENTERPRISE
+            </div>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

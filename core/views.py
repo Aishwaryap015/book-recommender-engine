@@ -42,26 +42,112 @@ def format_books(df):
 # 🏠 HOME PAGE
 # =========================================================
 def index(request):
-    all_books = []
-    trending_books, popular_books, arrivals_books = [], [], []
 
-    if not data.empty:
-        all_books = format_books(data)
-        if all_books:
-            trending_books = random.sample(all_books, min(len(all_books), 15))
-            popular_books = random.sample(all_books, min(len(all_books), 12))
-            arrivals_books = all_books[:10]
-            print(f"📖 Page loaded with {len(all_books)} books.")
+    all_books = format_books(data)
 
-    context = {
-        'trending_books': trending_books,
-        'popular_books': popular_books,
-        'arrivals_books': arrivals_books,
-        'all_books': all_books,
-        'user': request.user
-    }
-    return render(request, 'index.html', context)
+    # GET FILTERS
+    category = request.GET.get('category')
+    author = request.GET.get('author')
+    language = request.GET.get('language')
+    format_type = request.GET.get('format')
 
+    filtered_books = all_books
+
+    # =========================
+    # CATEGORY FILTER
+    # =========================
+
+    if category:
+
+        fiction_keywords = [
+            'harry', 'hobbit', 'twilight',
+            'gatsby', 'games', 'mockingbird'
+        ]
+
+        mystery_keywords = [
+            'silent', 'murder', 'crime',
+            'detective', 'mystery'
+        ]
+
+        romance_keywords = [
+            'love', 'pride', 'romance',
+            'heart'
+        ]
+
+        selfhelp_keywords = [
+            'habit', 'mind', 'power',
+            'success'
+        ]
+
+        category_filtered = []
+
+        for book in filtered_books:
+
+            title = book['title'].lower()
+
+            if category == 'fiction':
+
+                if any(word in title for word in fiction_keywords):
+                    category_filtered.append(book)
+
+            elif category == 'mystery':
+
+                if any(word in title for word in mystery_keywords):
+                    category_filtered.append(book)
+
+            elif category == 'romance':
+
+                if any(word in title for word in romance_keywords):
+                    category_filtered.append(book)
+
+            elif category == 'selfhelp':
+
+                if any(word in title for word in selfhelp_keywords):
+                    category_filtered.append(book)
+
+        filtered_books = category_filtered
+
+    # =========================
+    # AUTHOR FILTER
+    # =========================
+
+    if author:
+
+        filtered_books = [
+
+            book for book in filtered_books
+
+            if author.lower() in book['author'].lower()
+
+        ]
+
+    # =========================
+    # LANGUAGE FILTER
+    # =========================
+
+    if language:
+
+        filtered_books = [
+
+            book for book in filtered_books
+
+            if language.lower() == 'english'
+
+        ]
+
+    # =========================
+    # FORMAT FILTER
+    # =========================
+
+    if format_type:
+
+        filtered_books = filtered_books
+
+    return render(request, 'index.html', {
+
+        'all_books': filtered_books
+
+    })
 # =========================================================
 # 👤 AUTHENTICATION VIEWS
 # =========================================================
@@ -122,3 +208,18 @@ def guest_login_view(request):
 def logout_view(request):
     logout(request)
     return redirect('index')
+
+
+def book_detail(request, id):
+
+    all_books = format_books(data)
+
+    # Prevent crash if invalid id
+    if id < 1 or id > len(all_books):
+        return redirect('/')
+
+    book = all_books[id - 1]
+
+    return render(request, 'book_detail.html', {
+        'book': book
+    })
