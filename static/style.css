@@ -93,3 +93,61 @@ body {
     text-align: center;
     margin: 20px;
 }
+
+@keyframes toastSlide {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(30px);
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+    }
+}
+
+.animate-toast {
+
+    animation: toastSlide 0.35s ease;
+}
+
+/* LIGHT THEME */
+
+.theme-light {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+.theme-light nav,
+.theme-light .glass-nav,
+.theme-light .glass-card {
+    background: white !important;
+    color: black !important;
+}
+
+
+/* DARK THEME */
+
+.theme-light {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+.theme-dark {
+    background: #020617 !important;
+    color: white !important;
+}
+
+.theme-reader {
+    background: #fdf6e3 !important;
+    color: #3b2f2f !important;
+}
+
+body {
+    transition: background 0.35s ease, color 0.35s ease;
+}

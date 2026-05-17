@@ -8,7 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
     <meta name="referrer" content="no-referrer">
-    
+    <link rel="icon" href="{% static 'favicon.ico' %}">
     <style>
         :root { 
             --sidebar-width: 450px; 
@@ -68,7 +68,7 @@
 </style>
 
 <nav class="glass-nav sticky top-0 z-[500] border-b border-slate-200 px-6 md:px-16 py-4 flex items-center justify-between ">
-    <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.reload()">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='/'">
         <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/20">
             <span class="text-white font-black text-xs">AI</span>
         </div>
@@ -81,9 +81,23 @@
     <div class="flex-1 flex justify-center">
     <div class="w-full max-w-2xl relative group">
     <!-- Added id="dynamic-search" -->
-    <input type="text" id="dynamic-search" placeholder="Search for ISBN, Book Name..." 
-           class="w-full bg-slate-100 border-none rounded-lg py-3 px-12 text-sm font-semibold outline-none focus:ring-2 focus:ring-yellow-400 transition-all">
-    <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-30">🔍</span>
+  <form method="GET" action="/">
+
+    <input
+        type="text"
+        name="q"
+        id="dynamic-search"
+        placeholder="Search ISBN, title, author, category"
+        value="{{ query }}"
+        class="w-full bg-slate-100 border-none rounded-lg py-3 px-12 text-sm font-semibold outline-none"
+    >
+
+    <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-30">
+        🔍
+    </span>
+
+</form>
+
 </div>
 </div>
 
@@ -134,8 +148,12 @@
 <div class="flex items-center justify-center gap-5 min-w-[170px]">
 
     <!-- Gift Icon -->
-  <button class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors text-xl rounded-full hover:bg-slate-100">
+ <button
+    onclick="showToast('🎁 Google Coinbox feature coming soon!')"
+    class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-yellow-400 transition-all duration-300 text-xl rounded-full hover:bg-slate-100 hover:scale-110">
+
     🎁
+
 </button>
 
     <!-- Profile Dropdown -->
@@ -253,24 +271,36 @@
         <!-- ========================================= -->
         <!-- MENU HEADER -->
         <!-- ========================================= -->
-      <div class="flex items-center justify-between p-3 border-b border-white/5">
+    <div class="relative flex items-center justify-center px-4 py-4 border-b border-white/10">
 
-            <!-- Back Button -->
-            <button id="backBtn" class="hidden text-[10px] font-black text-slate-400 hover:text-white tracking-widest flex items-center gap-1">
-                ← BACK
-            </button>
+    <!-- Back Button -->
+    <button
+        id="backBtn"
+        class="absolute left-4 hidden text-[11px] font-black text-slate-400 hover:text-white">
 
-            <!-- Dynamic Menu Title -->
-            <span id="menuTitle" class="text-[10px] font-black text-slate-500 tracking-widest uppercase">
-    Main Menu
-</span>
+        ← BACK
 
-            <!-- Close Button -->
-           <button id="closeMenu" class="ml-auto text-slate-400 hover:text-red-400 p-1 text-lg">
-                ✕
-            </button>
+    </button>
 
-        </div>
+    <!-- Dynamic Menu Title -->
+    <h2
+        id="menuTitle"
+        class="text-sm font-black text-center text-white tracking-[0.2em] uppercase">
+
+        Main Menu
+
+    </h2>
+
+    <!-- Close Button -->
+    <button
+        id="closeMenu"
+        class="absolute right-4 text-slate-400 hover:text-red-400 text-xl">
+
+        ×
+
+    </button>
+
+</div>
 
         <!-- ========================================= -->
         <!-- DYNAMIC CONTENT AREA -->
@@ -307,6 +337,8 @@
 
         /* MAIN MENU */
         main: () => `
+
+        
         
             <div class="space-y-1">
 
@@ -324,7 +356,75 @@
 
             </div>
             
-        `,
+        `
+        
+        ,
+
+    settings: () => `
+
+    <div class="space-y-4">
+
+        <h2 class="text-lg font-black text-white tracking-widest uppercase">
+            Library Settings
+        </h2>
+
+        <!-- Theme Buttons -->
+
+        <div class="grid grid-cols-3 gap-3">
+
+            <button
+                onclick="setTheme('light')"
+                class="py-3 rounded-xl bg-white text-black font-bold hover:scale-105 transition">
+
+                ☀️ LIGHT
+
+            </button>
+
+            <button
+                onclick="setTheme('dark')"
+                class="py-3 rounded-xl bg-slate-800 text-white font-bold hover:scale-105 transition">
+
+                🌙 DARK
+
+            </button>
+
+            <button
+                onclick="setTheme('reader')"
+                class="py-3 rounded-xl bg-amber-100 text-black font-bold hover:scale-105 transition">
+
+                📖 READER
+
+            </button>
+
+        </div>
+
+        <!-- Reader Mode -->
+
+        <button
+            onclick="setTheme('reader')"
+            class="w-full py-3 rounded-xl bg-amber-100 hover:bg-amber-200 transition font-bold text-black">
+
+            📖 Reader Mode
+
+        </button>
+
+        <!-- Auto Sync -->
+
+        <button
+            onclick="autoSyncLibrary()"
+            class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 transition font-bold text-white">
+
+            🔄 Auto Sync Library
+
+        </button>
+
+        <!-- Coinbox -->
+
+       
+
+    </div>
+
+`,
 
      /* REGISTER VIEW */
 register: () => `
@@ -408,53 +508,7 @@ login: () => `
 `,
 
         /* SETTINGS VIEW */
-        settings: () => `
-            <div class="p-2 space-y-4">
-
-                <div>
-
-                    <p class="text-[9px] text-slate-500 mb-2 font-black uppercase tracking-widest">
-                        Theme Mode
-                    </p>
-
-                    <div class="grid grid-cols-3 gap-1">
-
-                        <button class="bg-white/5 py-2 rounded-lg text-[9px] text-white border border-white/10 hover:bg-white/10">
-                            LIGHT
-                        </button>
-
-                        <button class="bg-slate-800 py-2 rounded-lg text-[9px] text-white border border-yellow-500">
-                            DARK
-                        </button>
-
-                        <button class="bg-orange-950/20 py-2 rounded-lg text-[9px] text-orange-200 border border-transparent">
-                            READER
-                        </button>
-
-                    </div>
-
-                </div>
-
-                <div class="space-y-2">
-
-                    <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">
-                        Preferences
-                    </p>
-
-                    <div class="flex items-center justify-between bg-white/5 p-2 rounded-lg">
-                        <span class="text-[11px] text-slate-300">Doodle Coinbox</span>
-                        <input type="checkbox" checked class="accent-yellow-500">
-                    </div>
-
-                    <div class="flex items-center justify-between bg-white/5 p-2 rounded-lg">
-                        <span class="text-[11px] text-slate-300">Auto-Sync Library</span>
-                        <input type="checkbox" class="accent-yellow-500">
-                    </div>
-
-                </div>
-
-            </div>
-        `,
+       
 
         /* READING HISTORY VIEW */
         history: () => `
@@ -841,8 +895,11 @@ setInterval(changeHeroImage, 3000);
 
                 <label class="flex items-center gap-3">
 
-                    <input type="checkbox" class="accent-slate-900 w-4 h-4">
-
+                  <input 
+    type="checkbox"
+    onchange="window.location.href='/?subcategory=thriller'"
+    class="accent-slate-900 w-4 h-4"
+>
                     <span class="text-sm font-semibold text-slate-700">
                         Thriller
                     </span>
@@ -851,7 +908,11 @@ setInterval(changeHeroImage, 3000);
 
                 <label class="flex items-center gap-3">
 
-                    <input type="checkbox" class="accent-slate-900 w-4 h-4">
+                  <input 
+    type="checkbox"
+    onchange="window.location.href='/?subcategory=adventure'"
+    class="accent-slate-900 w-4 h-4"
+>
 
                     <span class="text-sm font-semibold text-slate-700">
                         Adventure
@@ -1098,37 +1159,154 @@ function toggleFilter(filterId) {
     {% endfor %}
 
 </div>
+
+{% if recently_viewed %}
+<section class="mt-14">
+    <h2 class="text-2xl font-black mb-5">Recently Viewed</h2>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-5">
+        {% for book in recently_viewed %}
+        <a href="/book/{{ book.id }}/">
+            <img src="{{ book.image_url }}" class="rounded-xl shadow-lg">
+            <h3 class="mt-2 font-bold text-sm">{{ book.title }}</h3>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if personalized_books %}
+<section class="mt-14">
+    <h2 class="text-2xl font-black mb-5">Recommended For You</h2>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-5">
+        {% for book in personalized_books %}
+        <a href="/book/{{ book.id }}/">
+            <img src="{{ book.image_url }}" class="rounded-xl shadow-lg">
+            <h3 class="mt-2 font-bold text-sm">{{ book.title }}</h3>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
         <!-- SECTION 2: TOP LOCAL VIBES -->
-        <div class="relative">
-            <div class="flex justify-between items-end mb-4">
-                <h3 class="text-xl font-black text-slate-900 tracking-tight uppercase">Top Local Vibes</h3>
-                <a href="#" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
-            </div>
-            <div class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4">
-                <!-- Add items here similarly -->
-                <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">CONTENT LOADING...</div>
-                <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">CONTENT LOADING...</div>
-                <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">CONTENT LOADING...</div>
-            </div>
+       <div class="relative mt-8">
+
+    <!-- Header -->
+
+    <div class="flex justify-between items-end mb-4">
+
+        <h3 class="text-xl font-black text-slate-900 tracking-tight uppercase">
+            Top Local Vibes
+        </h3>
+
+        <a href="/section/top_local_vibes/"
+           class="text-red-500 text-[10px] font-black uppercase hover:underline">
+
+            See All ›
+
+        </a>
+
+    </div>
+
+    <!-- Left Button -->
+
+    <button
+        onclick="scrollRow('topLocalRow', -1)"
+        class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">
+
+        ‹
+
+    </button>
+
+    <!-- Right Button -->
+
+    <button
+        onclick="scrollRow('topLocalRow', 1)"
+        class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">
+
+        ›
+
+    </button>
+
+    <!-- Scrollable Cards -->
+
+    <div
+        id="topLocalRow"
+        class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
+
+        {% for book in top_local_vibes %}
+
+        <a href="/book/{{ book.id }}/"
+           class="min-w-[180px] max-w-[180px]">
+
+            <img
+                src="{{ book.image_url }}"
+                class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
+            >
+
+            <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
+                {{ book.title }}
+            </h4>
+
+            <p class="text-xs text-slate-500">
+                {{ book.author }}
+            </p>
+
+        </a>
+
+        {% empty %}
+
+        <p class="text-red-500 font-bold">
+            No books found
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
         </div>
 
        <!-- SECTION 3: YOUTH BESTSELLERS -->
 <div class="relative">
     <div class="flex justify-between items-end mb-4">
         <h3 class="text-xl font-black text-slate-900 tracking-tight uppercase">Youth Bestsellers</h3>
-        <a href="#" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
+        <a href="/section/youth-bestsellers/" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
     </div>
 
     <div class="relative">
         <button onclick="scrollRow('youthRow', -1)" class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">‹</button>
         <button onclick="scrollRow('youthRow', 1)" class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">›</button>
 
-        <div id="youthRow" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">YOUTH CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">YOUTH CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">YOUTH CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">YOUTH CONTENT</div>
-        </div>
+      <div id="youthRow" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
+
+{% for book in youth_bestsellers %}
+
+<a href="/book/{{ book.id }}/" class="min-w-[180px] max-w-[180px]">
+
+    <img
+        src="{{ book.image_url }}"
+        class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
+    >
+
+    <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
+        {{ book.title }}
+    </h4>
+
+    <p class="text-xs text-slate-500">
+        {{ book.author }}
+    </p>
+
+</a>
+
+{% empty %}
+
+<p class="text-red-500 font-bold">
+    No Youth books found
+</p>
+
+{% endfor %}
+
+</div>
     </div>
 </div>
 <!-- THEMED CATEGORY SPOTLIGHT SECTION -->
@@ -1180,11 +1358,11 @@ function toggleFilter(filterId) {
             <h4 class="text-[11px] font-black uppercase truncate text-slate-800">Jujutsu Kaisen, Vol. 21</h4>
             <p class="text-[9px] font-bold text-slate-400 mb-2">Gege Akutami</p>
             <div class="flex items-center justify-between mb-3">
-                <span class="text-sm font-black">₹299</span>
-                <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full">30% OFF</span>
+                <span class="text-sm font-black"></span>
+                <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full"></span>
             </div>
             <button class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
-                Add to Bag
+               Add to Reading List
             </button>
         </div>
 
@@ -1196,11 +1374,11 @@ function toggleFilter(filterId) {
             <h4 class="text-[11px] font-black uppercase truncate text-slate-800">Chainsaw Man, Vol. 12</h4>
             <p class="text-[9px] font-bold text-slate-400 mb-2">Tatsuki Fujimoto</p>
             <div class="flex items-center justify-between mb-3">
-                <span class="text-sm font-black">₹350</span>
-                <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full">25% OFF</span>
+                <span class="text-sm font-black"></span>
+                <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full"></span>
             </div>
             <button class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
-                Add to Bag
+              Add to Reading List
             </button>
         </div>
 
@@ -1212,11 +1390,11 @@ function toggleFilter(filterId) {
             <h4 class="text-[11px] font-black uppercase truncate text-slate-800">Spy x Family, Vol. 9</h4>
             <p class="text-[9px] font-bold text-slate-400 mb-2">Tatsuya Endo</p>
             <div class="flex items-center justify-between mb-3">
-                <span class="text-sm font-black">₹399</span>
-                <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full">15% OFF</span>
+                <span class="text-sm font-black"></span>
+                <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full"></span>
             </div>
             <button class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
-                Add to Bag
+                Add to Reading List
             </button>
         </div>
     </div>
@@ -1235,19 +1413,43 @@ function toggleFilter(filterId) {
 <div class="relative">
     <div class="flex justify-between items-end mb-4">
         <h3 class="text-xl font-black text-slate-900 tracking-tight uppercase">Old Age</h3>
-        <a href="#" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
+        <a href="/section/old-age-wisdom/" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
     </div>
 
     <div class="relative">
         <button onclick="scrollRow('oldAgeRow', -1)" class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">‹</button>
         <button onclick="scrollRow('oldAgeRow', 1)" class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">›</button>
 
-        <div id="oldAgeRow" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">OLD AGE CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">OLD AGE CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">OLD AGE CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">OLD AGE CONTENT</div>
-        </div>
+       <div id="oldAgeRow" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
+
+{% for book in old_age_books %}
+
+<a href="/book/{{ book.id }}/" class="min-w-[180px] max-w-[180px]">
+
+    <img
+        src="{{ book.image_url }}"
+        class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
+    >
+
+    <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
+        {{ book.title }}
+    </h4>
+
+    <p class="text-xs text-slate-500">
+        {{ book.author }}
+    </p>
+
+</a>
+
+{% empty %}
+
+<p class="text-red-500 font-bold">
+    No Old Age books found
+</p>
+
+{% endfor %}
+
+</div>
     </div>
 </div>
 
@@ -1255,19 +1457,43 @@ function toggleFilter(filterId) {
 <div class="relative">
     <div class="flex justify-between items-end mb-4">
         <h3 class="text-xl font-black text-slate-900 tracking-tight uppercase">Children's Favourites</h3>
-        <a href="#" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
+        <a href="/section/children-favourites/" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
     </div>
 
     <div class="relative">
         <button onclick="scrollRow('childrenRow', -1)" class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">‹</button>
         <button onclick="scrollRow('childrenRow', 1)" class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">›</button>
 
-        <div id="childrenRow" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">CHILDREN CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">CHILDREN CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">CHILDREN CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">CHILDREN CONTENT</div>
-        </div>
+      <div id="childrenRow" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
+
+{% for book in children_books %}
+
+<a href="/book/{{ book.id }}/" class="min-w-[180px] max-w-[180px]">
+
+    <img
+        src="{{ book.image_url }}"
+        class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
+    >
+
+    <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
+        {{ book.title }}
+    </h4>
+
+    <p class="text-xs text-slate-500">
+        {{ book.author }}
+    </p>
+
+</a>
+
+{% empty %}
+
+<p class="text-red-500 font-bold">
+    No Children books found
+</p>
+
+{% endfor %}
+
+</div>
     </div>
 </div>
 
@@ -1275,19 +1501,43 @@ function toggleFilter(filterId) {
 <div class="relative">
     <div class="flex justify-between items-end mb-4">
         <h3 class="text-xl font-black text-slate-900 tracking-tight uppercase">Struggle Journeys</h3>
-        <a href="#" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
+        <a href="/section/struggle-journeys/" class="text-red-500 text-[10px] font-black uppercase hover:underline">See All ›</a>
     </div>
 
     <div class="relative">
         <button onclick="scrollRow('struggleRow', -1)" class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">‹</button>
         <button onclick="scrollRow('struggleRow', 1)" class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">›</button>
 
-        <div id="struggleRow" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">STRUGGLE CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">STRUGGLE CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">STRUGGLE CONTENT</div>
-            <div class="min-w-[200px] h-[300px] bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-300">STRUGGLE CONTENT</div>
-        </div>
+     <div id="struggleRow" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 px-12">
+
+{% for book in struggle_books %}
+
+<a href="/book/{{ book.id }}/" class="min-w-[180px] max-w-[180px]">
+
+    <img
+        src="{{ book.image_url }}"
+        class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
+    >
+
+    <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
+        {{ book.title }}
+    </h4>
+
+    <p class="text-xs text-slate-500">
+        {{ book.author }}
+    </p>
+
+</a>
+
+{% empty %}
+
+<p class="text-red-500 font-bold">
+    No Struggle books found
+</p>
+
+{% endfor %}
+
+</div>
     </div>
 </div>
 
@@ -1510,7 +1760,6 @@ function toggleBooks() {
 </script>
 <!-- Change script.js -->
 <script src="{% static 'script.js' %}"></script>
-<div id="prefModal" class="fixed inset-0 bg-black/90 z-[10000] hidden flex items-center justify-center p-4">
-</div>
+
 </body>
 </html>

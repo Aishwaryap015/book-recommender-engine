@@ -366,3 +366,36 @@ function getCookie(name) {
 
     return cookieValue;
 }
+
+window.showToast = function(message) {
+    const toast = document.createElement("div");
+    toast.innerText = message;
+    toast.className = "fixed bottom-6 right-6 z-[9999] bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold";
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(20px)";
+        toast.style.transition = "all 0.4s ease";
+    }, 2200);
+
+    setTimeout(() => toast.remove(), 2700);
+};
+
+window.setTheme = function(mode) {
+    localStorage.setItem("themeMode", mode);
+    document.body.classList.remove("theme-light", "theme-dark", "theme-reader");
+    document.body.classList.add("theme-" + mode);
+    showToast("Theme updated!");
+};
+
+window.autoSyncLibrary = function() {
+    showToast("Library synced successfully!");
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    const savedTheme = localStorage.getItem("themeMode");
+    if (savedTheme) {
+        document.body.classList.add("theme-" + savedTheme);
+    }
+});
