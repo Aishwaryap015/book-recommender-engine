@@ -92,6 +92,12 @@
         class="w-full bg-slate-100 border-none rounded-lg py-3 px-12 text-sm font-semibold outline-none"
     >
 
+    {% if query %}
+<a href="/" class="absolute right-4 top-1/2 -translate-y-1/2 text-xl">
+    ❌
+</a>
+{% endif %}
+
     <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-30">
         🔍
     </span>
@@ -149,7 +155,7 @@
 
     <!-- Gift Icon -->
  <button
-    onclick="showToast('🎁 Google Coinbox feature coming soon!')"
+   onclick="showToast('🎁 Doodle Coinbox feature coming soon!')"
     class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-yellow-400 transition-all duration-300 text-xl rounded-full hover:bg-slate-100 hover:scale-110">
 
     🎁
@@ -350,6 +356,11 @@
                     <span class="opacity-50">⚙️</span> Library Settings
                 </button>
 
+                <button onclick="showMyLibrary()"
+    class="flex w-full items-center gap-3 px-4 py-3 text-sm text-slate-200 hover:bg-white/5 rounded-xl">
+    <span>📚</span> My Library
+</button>
+
                 <button onclick="setView('history')" class="flex w-full items-center gap-3 px-4 py-3 text-sm text-slate-200 hover:bg-white/5 rounded-xl transition-all">
                     <span class="opacity-50">📖</span> Reading History
                 </button>
@@ -401,10 +412,10 @@
         <!-- Reader Mode -->
 
         <button
-            onclick="setTheme('reader')"
+           onclick="setTheme('pink')"
             class="w-full py-3 rounded-xl bg-amber-100 hover:bg-amber-200 transition font-bold text-black">
 
-            📖 Reader Mode
+           🌸 Night Light 
 
         </button>
 
@@ -544,9 +555,13 @@ login: () => `
 
                 </div>
 
-                <button class="w-full py-2 text-[10px] text-slate-500 hover:text-red-400 font-black uppercase">
-                    Clear All History
-                </button>
+               <button
+onclick="localStorage.removeItem('reading_history'); location.reload();"
+class="w-full py-2 text-[10px] text-slate-500 hover:text-red-400 font-black uppercase">
+
+Clear All History
+
+</button>
 
             </div>
         `
@@ -803,12 +818,12 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?category=fiction'"
+                       onchange="applyFilter('category', 'fiction')"
                         {% if request.GET.category == 'fiction' %}checked{% endif %}
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Fiction
                     </span>
 
@@ -819,12 +834,12 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?category=mystery'"
+                      onchange="applyFilter('category', 'mystery')"
                         {% if request.GET.category == 'mystery' %}checked{% endif %}
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Mystery
                     </span>
 
@@ -835,12 +850,12 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?category=romance'"
+                       onchange="applyFilter('category', 'romance')"
                         {% if request.GET.category == 'romance' %}checked{% endif %}
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Romance
                     </span>
 
@@ -851,12 +866,12 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?category=selfhelp'"
+                       onchange="applyFilter('category', 'selfhelp')"
                         {% if request.GET.category == 'selfhelp' %}checked{% endif %}
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Self Help
                     </span>
 
@@ -897,10 +912,10 @@ setInterval(changeHeroImage, 3000);
 
                   <input 
     type="checkbox"
-    onchange="window.location.href='/?subcategory=thriller'"
+   onchange="applyFilter('category', 'thriller')"
     class="accent-slate-900 w-4 h-4"
 >
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Thriller
                     </span>
 
@@ -910,11 +925,11 @@ setInterval(changeHeroImage, 3000);
 
                   <input 
     type="checkbox"
-    onchange="window.location.href='/?subcategory=adventure'"
+   onchange="applyFilter('category', 'adventure')"
     class="accent-slate-900 w-4 h-4"
 >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Adventure
                     </span>
 
@@ -949,11 +964,11 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?format=ebook'"
+                       onchange="applyFilter('category', 'ebook')"
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Ebook
                     </span>
 
@@ -963,7 +978,7 @@ setInterval(changeHeroImage, 3000);
 
                     <input type="checkbox" class="accent-slate-900 w-4 h-4">
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Hardcover
                     </span>
 
@@ -973,7 +988,7 @@ setInterval(changeHeroImage, 3000);
 
                     <input type="checkbox" class="accent-slate-900 w-4 h-4">
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Paperback
                     </span>
 
@@ -1008,15 +1023,28 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?language=english'"
+                       onchange="applyFilter('category', 'english')"
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         English
                     </span>
 
                 </label>
+
+                <label class="flex items-center gap-3 cursor-pointer">
+    <input 
+        type="checkbox"
+        onchange="applyFilter('language', 'hindi')"
+        {% if request.GET.language == 'hindi' %}checked{% endif %}
+        class="accent-slate-900 w-4 h-4"
+    >
+
+    <span class="text-[15px] font-bold text-slate-800">
+        Hindi
+    </span>
+</label>
 
             </div>
 
@@ -1048,11 +1076,11 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?author=Rowling'"
+                       onchange="applyFilter('category', 'Rowling')"
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         J.K. Rowling
                     </span>
 
@@ -1063,11 +1091,11 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?author=Collins'"
+                       onchange="applyFilter('category', 'Collins')"
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Suzanne Collins
                     </span>
 
@@ -1078,11 +1106,11 @@ setInterval(changeHeroImage, 3000);
 
                     <input 
                         type="checkbox"
-                        onchange="window.location.href='/?author=Meyer'"
+                      onchange="applyFilter('category', 'Meyer')"
                         class="accent-slate-900 w-4 h-4"
                     >
 
-                    <span class="text-sm font-semibold text-slate-700">
+                    <span class="text-[15px] font-bold text-slate-800">
                         Stephenie Meyer
                     </span>
 
@@ -1103,6 +1131,23 @@ setInterval(changeHeroImage, 3000);
 <script>
 
 function toggleFilter(filterId) {
+
+    function applyFilter(key, value) {
+
+    const url = new URL(window.location.href);
+
+    if (url.searchParams.get(key) === value) {
+
+        url.searchParams.delete(key);
+
+    } else {
+
+        url.searchParams.set(key, value);
+
+    }
+
+    window.location.href = url.toString();
+}
 
     const filter = document.getElementById(filterId);
 
@@ -1135,6 +1180,12 @@ function toggleFilter(filterId) {
          
      <div id="allBooksSection" class="grid grid-cols-2 md:grid-cols-5 gap-8">
 
+        {% if not all_books %}
+    <div class="col-span-full text-center py-20 text-3xl font-black text-slate-700">
+        No Results found 😢
+    </div>
+{% endif %}
+
     {% for book in all_books %}
 
    <a href="/book/{{ forloop.counter }}/" 
@@ -1145,6 +1196,12 @@ function toggleFilter(filterId) {
             alt="{{ book.title }}"
             class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
         >
+
+        <button
+    onclick="event.preventDefault(); addToLibrary('{{ book.id }}', '{{ book.title|escapejs }}', '{{ book.image_url }}')"
+    class="mt-2 bg-white shadow-lg rounded-full px-3 py-1 text-sm hover:scale-110 transition">
+    ❤️
+</button>
 
         <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
             {{ book.title }}
@@ -1162,14 +1219,40 @@ function toggleFilter(filterId) {
 
 {% if recently_viewed %}
 <section class="mt-14">
-    <h2 class="text-2xl font-black mb-5">Recently Viewed</h2>
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-5">
+   <div class="flex justify-between items-center mb-5">
+    <h2 class="text-2xl font-black">Recently Viewed</h2> 
+
+    <button onclick="localStorage.removeItem('recently_viewed'); location.reload();"
+        class="text-red-500 font-black text-xs uppercase">
+        Clear
+    </button>
+</div>
+   <div class="relative">
+
+    <button onclick="scrollRow('recommendedRow', -1)"
+        class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">
+        ‹
+    </button>
+
+    <button onclick="scrollRow('recommendedRow', 1)"
+        class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">
+        ›
+    </button>
+
+    <div id="recommendedRow"
+        class="grid grid-rows-2 grid-flow-col auto-cols-[180px] gap-5 overflow-x-auto scroll-smooth no-scrollbar px-12 pb-4">
         {% for book in recently_viewed %}
         <a href="/book/{{ book.id }}/">
             <img src="{{ book.image_url }}" class="rounded-xl shadow-lg">
+            <button
+    onclick="event.preventDefault(); addToLibrary('{{ book.id }}', '{{ book.title|escapejs }}', '{{ book.image_url }}')"
+    class="mt-2 bg-white shadow-lg rounded-full px-3 py-1 text-sm hover:scale-110 transition">
+    ❤️
+</button>
             <h3 class="mt-2 font-bold text-sm">{{ book.title }}</h3>
         </a>
         {% endfor %}
+        </div>
     </div>
 </section>
 {% endif %}
@@ -1177,14 +1260,33 @@ function toggleFilter(filterId) {
 {% if personalized_books %}
 <section class="mt-14">
     <h2 class="text-2xl font-black mb-5">Recommended For You</h2>
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-5">
+   <div class="relative">
+
+    <button onclick="scrollRow('recommendedBooks', -1)"
+        class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">
+        ‹
+    </button>
+
+    <button onclick="scrollRow('recommendedBooks', 1)"
+        class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg w-10 h-10 rounded-full font-black">
+        ›
+    </button>
+
+    <div id="recommendedBooks"
+        class="grid grid-rows-2 grid-flow-col auto-cols-[180px] gap-5 overflow-x-auto scroll-smooth no-scrollbar px-12 pb-4">
         {% for book in personalized_books %}
         <a href="/book/{{ book.id }}/">
             <img src="{{ book.image_url }}" class="rounded-xl shadow-lg">
+            <button
+    onclick="event.preventDefault(); addToLibrary('{{ book.id }}', '{{ book.title|escapejs }}', '{{ book.image_url }}')"
+    class="mt-2 bg-white shadow-lg rounded-full px-3 py-1 text-sm hover:scale-110 transition">
+    ❤️
+</button>
             <h3 class="mt-2 font-bold text-sm">{{ book.title }}</h3>
         </a>
         {% endfor %}
     </div>
+   </div>
 </section>
 {% endif %}
         <!-- SECTION 2: TOP LOCAL VIBES -->
@@ -1243,6 +1345,12 @@ function toggleFilter(filterId) {
                 class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
             >
 
+            <button
+    onclick="event.preventDefault(); addToLibrary('{{ book.id }}', '{{ book.title|escapejs }}', '{{ book.image_url }}')"
+    class="mt-2 bg-white shadow-lg rounded-full px-3 py-1 text-sm hover:scale-110 transition">
+    ❤️
+</button>
+
             <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
                 {{ book.title }}
             </h4>
@@ -1288,6 +1396,12 @@ function toggleFilter(filterId) {
         class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
     >
 
+    <button
+    onclick="event.preventDefault(); addToLibrary('{{ book.id }}', '{{ book.title|escapejs }}', '{{ book.image_url }}')"
+    class="mt-2 bg-white shadow-lg rounded-full px-3 py-1 text-sm hover:scale-110 transition">
+    ❤️
+</button>
+
     <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
         {{ book.title }}
     </h4>
@@ -1317,15 +1431,33 @@ function toggleFilter(filterId) {
     <div class="w-full md:w-1/3 p-8 md:p-10 flex flex-col justify-center">
         <!-- Ghosted Categories -->
         <div class="space-y-1 opacity-20 pointer-events-none select-none">
-            <h3 class="text-2xl md:text-3xl font-black uppercase tracking-tighter">Mythology</h3>
-            <h3 class="text-2xl md:text-3xl font-black uppercase tracking-tighter">Leadership</h3>
-            <h3 class="text-2xl md:text-3xl font-black uppercase tracking-tighter">Mystery</h3>
+<button
+onclick="showCategoryBooks('Mythology')"
+class="text-2xl md:text-3xl font-black uppercase tracking-tighter hover:text-red-500 transition">
+
+Mythology
+
+</button>
+          <button
+onclick="showCategoryBooks('Mythology')"
+class="text-2xl md:text-3xl font-black uppercase tracking-tighter hover:text-red-500 transition">
+
+leadership
+
+</button>
+            <button
+onclick="showCategoryBooks('Mythology')"
+class="text-2xl md:text-3xl font-black uppercase tracking-tighter hover:text-red-500 transition">
+
+Mystery
+
+</button>
         </div>
         
         <!-- Active Highlighted Category -->
         <div class="relative py-3">
             <h2 class="text-5xl md:text-6xl font-black uppercase tracking-tighter text-slate-900 drop-shadow-sm">
-                Manga
+               Spiritual Books
             </h2>
             <!-- Decorative accent line -->
             <div class="absolute bottom-2 left-0 w-12 h-1.5 bg-[#FFD700] rounded-full"></div>
@@ -1333,7 +1465,13 @@ function toggleFilter(filterId) {
         
         <!-- Ghosted Categories -->
         <div class="space-y-1 opacity-20 pointer-events-none select-none">
-            <h3 class="text-2xl md:text-3xl font-black uppercase tracking-tighter">Crime</h3>
+          <button
+onclick="showCategoryBooks('Mythology')"
+class="text-2xl md:text-3xl font-black uppercase tracking-tighter hover:text-red-500 transition">
+
+Crime
+
+</button>
         </div>
 
         <!-- Navigation Buttons -->
@@ -1361,9 +1499,13 @@ function toggleFilter(filterId) {
                 <span class="text-sm font-black"></span>
                 <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full"></span>
             </div>
-            <button class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
-               Add to Reading List
-            </button>
+            <button
+onclick="addToLibrary('manga-book', 'Featured Book', '')"
+class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
+
+Add to Reading List
+
+</button>
         </div>
 
         <!-- Card 2 -->
@@ -1377,9 +1519,13 @@ function toggleFilter(filterId) {
                 <span class="text-sm font-black"></span>
                 <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full"></span>
             </div>
-            <button class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
-              Add to Reading List
-            </button>
+          <button
+onclick="addToLibrary('manga-book', 'Featured Book', '')"
+class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
+
+Add to Reading List
+
+</button>
         </div>
 
         <!-- Card 3 -->
@@ -1393,9 +1539,13 @@ function toggleFilter(filterId) {
                 <span class="text-sm font-black"></span>
                 <span class="text-[9px] font-black text-green-600 bg-green-100 px-2 py-0.5 rounded-full"></span>
             </div>
-            <button class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
-                Add to Reading List
-            </button>
+         <button
+onclick="addToLibrary('manga-book', 'Featured Book', '')"
+class="w-full py-2.5 bg-[#FFD700] text-[10px] font-black uppercase rounded-xl border border-black/5 hover:bg-black hover:text-[#FFD700] transition-colors active:scale-95">
+
+Add to Reading List
+
+</button>
         </div>
     </div>
 </section>
@@ -1430,6 +1580,12 @@ function toggleFilter(filterId) {
         src="{{ book.image_url }}"
         class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
     >
+
+    <button
+    onclick="event.preventDefault(); addToLibrary('{{ book.id }}', '{{ book.title|escapejs }}', '{{ book.image_url }}')"
+    class="mt-2 bg-white shadow-lg rounded-full px-3 py-1 text-sm hover:scale-110 transition">
+    ❤️
+</button>
 
     <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
         {{ book.title }}
@@ -1475,6 +1631,12 @@ function toggleFilter(filterId) {
         class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
     >
 
+    <button
+    onclick="event.preventDefault(); addToLibrary('{{ book.id }}', '{{ book.title|escapejs }}', '{{ book.image_url }}')"
+    class="mt-2 bg-white shadow-lg rounded-full px-3 py-1 text-sm hover:scale-110 transition">
+    ❤️
+</button>
+
     <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
         {{ book.title }}
     </h4>
@@ -1518,6 +1680,12 @@ function toggleFilter(filterId) {
         src="{{ book.image_url }}"
         class="w-full h-[210px] object-contain bg-white p-2 rounded-xl shadow-md hover:scale-105 transition duration-300"
     >
+
+    <button
+    onclick="event.preventDefault(); addToLibrary('{{ book.id }}', '{{ book.title|escapejs }}', '{{ book.image_url }}')"
+    class="mt-2 bg-white shadow-lg rounded-full px-3 py-1 text-sm hover:scale-110 transition">
+    ❤️
+</button>
 
     <h4 class="mt-3 text-sm font-bold text-slate-900 leading-tight">
         {{ book.title }}
@@ -1579,17 +1747,28 @@ function toggleFilter(filterId) {
         const b = document.getElementById('chatBubble');
         b.classList.toggle('hidden'); b.classList.toggle('flex');
     }
-    async function sendChat() {
-        const input = document.getElementById('chatMsg');
-        const flow = document.getElementById('chatFlow');
-        if(!input.value.trim()) return;
-        flow.innerHTML += `<div class="ml-auto bg-red-500 text-white p-4 rounded-2xl rounded-tr-none max-w-[85%] shadow-md">${input.value}</div>`;
-        input.value = "";
-        setTimeout(() => {
-            flow.innerHTML += `<div class="mr-auto bg-slate-900 text-white p-4 rounded-2xl rounded-tl-none max-w-[85%] shadow-md">Querying Pearson Vector Matrix... Matches found.</div>`;
-            flow.scrollTop = flow.scrollHeight;
-        }, 1000);
-    }
+   async function sendChat() {
+    const input = document.getElementById('chatMsg');
+    const flow = document.getElementById('chatFlow');
+
+    if (!input.value.trim()) return;
+
+    flow.innerHTML += `
+        <div class="bg-red-100 p-3 rounded-xl ml-auto max-w-[80%]">
+            ${input.value}
+        </div>
+    `;
+
+    input.value = "";
+
+    setTimeout(() => {
+        flow.innerHTML += `
+            <div class="bg-white p-3 rounded-xl shadow max-w-[80%]">
+                Hello Dear User! This feature will be available soon 😊
+            </div>
+        `;
+    }, 500);
+}
     function scrollRow(rowId, direction) {
     const row = document.getElementById(rowId);
     const scrollAmount = 400; // Adjust based on how far you want it to jump
@@ -1756,6 +1935,18 @@ function toggleBooks() {
 
     }
 
+}
+
+function applyFilter(key, value) {
+    const url = new URL(window.location.href);
+
+    if (url.searchParams.get(key) === value) {
+        url.searchParams.delete(key);
+    } else {
+        url.searchParams.set(key, value);
+    }
+
+    window.location.href = url.toString();
 }
 </script>
 <!-- Change script.js -->

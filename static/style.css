@@ -151,3 +151,23 @@ body {
 body {
     transition: background 0.35s ease, color 0.35s ease;
 }
+
+.theme-light {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+.theme-dark {
+    background: #020617 !important;
+    color: white !important;
+}
+
+.theme-reader {
+    background: #fef3c7 !important;
+    color: #3b2f1e !important;
+}
+
+.theme-pink {
+    background: #ffe4e6 !important;
+    color: #3b0764 !important;
+}
