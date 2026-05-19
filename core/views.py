@@ -8,250 +8,69 @@ from django.contrib.auth import (
 )
 from django.views.decorators.csrf import csrf_exempt
 
+from pymongo import MongoClient
+
 import json
-import pandas as pd
 import random
 
 User = get_user_model()
 
 # =========================================================
-# LOAD BOOK DATASET
+# MONGODB CONNECTION
 # =========================================================
 
-try:
+client = MongoClient("mongodb://localhost:27017/")
 
-    data = pd.read_csv(
-        "data/Books.csv",
-        nrows=500
-    )
+db = client["bookai"]
 
-    print("✅ Books CSV Loaded Successfully.")
+books_collection = db["books"]
 
-except Exception as e:
-
-    print(f"Error loading CSV: {e}")
-
-    data = pd.DataFrame()
-
-
-# =========================================================
-# CATEGORY DETECTION
-# =========================================================
-
-def detect_category(title):
-
-    title = str(title).lower()
-
-    category_keywords = {
-
-        "manga": [
-            "manga",
-            "comic",
-            "anime",
-            "naruto",
-            "one piece"
-        ],
-
-        "mystery": [
-            "mystery",
-            "detective",
-            "secret",
-            "silent"
-        ],
-
-        "crime": [
-            "crime",
-            "murder",
-            "killer",
-            "criminal"
-        ],
-
-        "leadership": [
-            "leader",
-            "leadership",
-            "management",
-            "success"
-        ],
-
-        "mythology": [
-            "mythology",
-            "god",
-            "legend",
-            "myth"
-        ],
-
-        "children": [
-            "children",
-            "kids",
-            "child",
-            "fairy"
-        ],
-
-        "romance": [
-            "love",
-            "heart",
-            "romance",
-            "pride"
-        ],
-
-        "fiction": [
-            "harry",
-            "hobbit",
-            "gatsby",
-            "mockingbird"
-        ],
-
-        "selfhelp": [
-            "habit",
-            "power",
-            "mind",
-            "success"
-        ],
-
-        "oldage": [
-            "old",
-            "age",
-            "aging"
-        ],
-
-        "struggle": [
-            "struggle",
-            "journey",
-            "life"
-        ]
-    }
-
-    for category, keywords in category_keywords.items():
-
-        if any(word in title for word in keywords):
-
-            return category
-
-    return "general"
-
-
-# =========================================================
-# FORMAT BOOKS
-# =========================================================
-
-def format_books(df):
-
-    books = []
-
-    title_col = next(
-        (
-            c for c in
-            ["Book-Title", "title", "Title"]
-            if c in df.columns
-        ),
-        None
-    )
-
-    author_col = next(
-        (
-            c for c in
-            ["Book-Author", "author", "Author"]
-            if c in df.columns
-        ),
-        None
-    )
-
-    image_col = next(
-        (
-            c for c in
-            [
-                "Image-URL-M",
-                "Image-URL-L",
-                "Image-URL",
-                "image_url"
-            ]
-            if c in df.columns
-        ),
-        None
-    )
-
-    isbn_col = next(
-        (
-            c for c in
-            ["ISBN", "isbn"]
-            if c in df.columns
-        ),
-        None
-    )
-
-    for index, row in df.iterrows():
-
-        url = str(
-            row.get(image_col, "")
-        ).strip() if image_col else ""
-
-        proxied_url = (
-
-            f"https://images.weserv.nl/?url={url}"
-
-            if url.startswith("http")
-
-            else "/static/fallback-book.png"
-        )
-
-        title = str(
-            row.get(title_col, "Unknown Title")
-        ).strip() if title_col else "Unknown Title"
-
-        author = str(
-            row.get(author_col, "Unknown Author")
-        ).strip() if author_col else "Unknown Author"
-
-        isbn = str(
-            row.get(isbn_col, "")
-        ).strip() if isbn_col else ""
-
-        category = detect_category(title)
-
-        books.append({
-
-            "id": index + 1,
-
-            "isbn": isbn,
-
-            "title": title,
-
-            "author": author,
-
-            "image_url": proxied_url,
-
-            "category": category,
-
-            "language": "english",
-
-            "format": "book"
-        })
-
-    return books
-
+ratings_collection = db["book_ratings"]
 
 # =========================================================
 # FILTER HELPER
 # =========================================================
 
-def filter_by_keywords(books, keywords):
+def fetch_books_by_keywords(keywords, limit=20):
 
-    return [
+    regex_pattern = "|".join(keywords)
 
-        book for book in books
+    return list(
 
-        if any(
+        books_collection.find(
 
-            keyword.lower() in book["title"].lower()
+            {
+                "$or": [
 
-            or keyword.lower() in book["author"].lower()
+                    {
+                        "title": {
+                            "$regex": regex_pattern,
+                            "$options": "i"
+                        }
+                    },
 
-            or keyword.lower() in book["category"].lower()
+                    {
+                        "author": {
+                            "$regex": regex_pattern,
+                            "$options": "i"
+                        }
+                    },
 
-            for keyword in keywords
-        )
-    ]
+                    {
+                        "category": {
+                            "$regex": regex_pattern,
+                            "$options": "i"
+                        }
+                    }
+                ]
+            },
 
+            {
+                "_id": 0
+            }
+
+        ).limit(limit)
+    )
 
 # =========================================================
 # HOME PAGE
@@ -259,13 +78,7 @@ def filter_by_keywords(books, keywords):
 
 def index(request):
 
-    all_books = format_books(data)
-
-    filtered_books = all_books
-
-    # =====================================================
-    # SEARCH & FILTERS
-    # =====================================================
+    mongo_query = {}
 
     query = request.GET.get(
         "q",
@@ -303,104 +116,78 @@ def index(request):
     ).strip().lower()
 
     # =====================================================
-    # SEARCH FUNCTIONALITY
+    # SEARCH
     # =====================================================
 
     if query:
 
-        query_words = query.split()
+        mongo_query["title"] = {
 
-        filtered_books = [
-
-            book for book in filtered_books
-
-            if (
-
-                query in book["title"].lower()
-
-                or query in book["author"].lower()
-
-                or query in book["isbn"].lower()
-
-                or query in book["category"].lower()
-
-                or any(
-
-                    word in book["title"].lower()
-
-                    or word in book["author"].lower()
-
-                    or word in book["category"].lower()
-
-                    for word in query_words
-                )
-            )
-        ]
+            "$regex": query,
+            "$options": "i"
+        }
 
     # =====================================================
-    # CATEGORY FILTER
+    # CATEGORY
     # =====================================================
 
     if category:
 
-        filtered_books = [
-
-            book for book in filtered_books
-
-            if category == book["category"].lower()
-        ]
+        mongo_query["category"] = category
 
     # =====================================================
-    # AUTHOR FILTER
+    # AUTHOR
     # =====================================================
 
     if author:
 
-        filtered_books = [
+        mongo_query["author"] = {
 
-            book for book in filtered_books
-
-            if author in book["author"].lower()
-        ]
+            "$regex": author,
+            "$options": "i"
+        }
 
     # =====================================================
-    # LANGUAGE FILTER
+    # LANGUAGE
     # =====================================================
 
     if language:
 
-        filtered_books = [
-
-            book for book in filtered_books
-
-            if language == book["language"].lower()
-        ]
+        mongo_query["language"] = language
 
     # =====================================================
-    # FORMAT FILTER
+    # FORMAT
     # =====================================================
 
     if format_type:
 
-        filtered_books = [
-
-            book for book in filtered_books
-
-            if format_type == book["format"].lower()
-        ]
+        mongo_query["format"] = format_type
 
     # =====================================================
-    # SUBCATEGORY FILTER
+    # SUBCATEGORY
     # =====================================================
 
     if subcategory:
 
-        filtered_books = [
+        mongo_query["category"] = {
 
-            book for book in filtered_books
+            "$regex": subcategory,
+            "$options": "i"
+        }
 
-            if subcategory in book["category"].lower()
-        ]
+    # =====================================================
+    # FETCH FILTERED BOOKS
+    # =====================================================
+
+    filtered_books = list(
+
+        books_collection.find(
+            mongo_query,
+            {
+                "_id": 0
+            }
+        ).limit(100)
+    )
 
     # =====================================================
     # DISTRIBUTED SECTIONS
@@ -408,72 +195,105 @@ def index(request):
 
     sections = {
 
-      "top_local_vibes":
-    all_books[0:20],
+        "top_local_vibes":
+
+            list(
+
+                books_collection.find(
+                    {},
+                    {"_id": 0}
+                ).limit(20)
+            ),
 
         "youth_bestsellers":
-            filter_by_keywords(
-                all_books,
-                ["young", "youth", "teen", "school"]
-            )[:20],
 
-      "manga":
-    all_books[40:60],
+            fetch_books_by_keywords(
+                ["young", "youth", "teen", "school"]
+            ),
+
+        "spiritual_books":
+
+            fetch_books_by_keywords(
+                ["mythology", "god", "legend"]
+            ),
 
         "mystery":
-            filter_by_keywords(
-                all_books,
+
+            fetch_books_by_keywords(
                 ["mystery", "detective", "secret"]
-            )[:20],
+            ),
 
         "leadership":
-            filter_by_keywords(
-                all_books,
-                ["leader", "leadership", "management"]
-            )[:20],
 
-        "mythology":
-            filter_by_keywords(
-                all_books,
-                ["mythology", "god", "legend"]
-            )[:20],
+            fetch_books_by_keywords(
+                ["leader", "leadership", "management"]
+            ),
 
         "crime":
-            filter_by_keywords(
-                all_books,
-                ["crime", "killer", "murder"]
-            )[:20],
 
-        "old_age":
-            filter_by_keywords(
-                all_books,
-                ["old", "age", "aging"]
-            )[:20],
+            fetch_books_by_keywords(
+                ["crime", "killer", "murder"]
+            ),
 
         "children_favorites":
-            filter_by_keywords(
-                all_books,
+
+            fetch_books_by_keywords(
                 ["children", "kids", "child"]
-            )[:20],
+            ),
+
+        "old_age":
+
+            fetch_books_by_keywords(
+                [
+                    "old",
+                    "elder",
+                    "grandfather",
+                    "grandmother",
+                    "aging",
+                    "retirement"
+                ]
+            ),
 
         "struggle_journey":
-            filter_by_keywords(
-                all_books,
-                ["struggle", "journey", "life"]
-            )[:20],
 
-       "trending":
-    all_books[20:40],
+            fetch_books_by_keywords(
+                [
+                    "journey",
+                    "struggle",
+                    "life",
+                    "dream",
+                    "survival",
+                    "hope",
+                    "fight"
+                ]
+            ),
+
+        "trending":
+
+            list(
+
+                books_collection.find(
+                    {},
+                    {"_id": 0}
+                ).skip(20).limit(20)
+            ),
 
         "top_rated":
-            random.sample(
-                all_books,
-                min(50, len(all_books))
+
+            list(
+
+                books_collection.find(
+                    {},
+                    {"_id": 0}
+                ).sort(
+                    "rating",
+                    -1
+                ).limit(50)
             )
     }
 
     # =====================================================
-    # SEE ALL FUNCTIONALITY
+    # SEE ALL
     # =====================================================
 
     if section and section in sections:
@@ -504,26 +324,31 @@ def index(request):
 
         if preferences:
 
-            personalized_books = sorted(
+            personalized_books = list(
 
-                [
-                    book for book in all_books
+                books_collection.find(
 
-                    if book["category"] in preferences
-                ],
+                    {
+                        "category": {
+                            "$in": preferences
+                        }
+                    },
 
-                key=lambda x:
-                    preferences.count(x["category"]),
+                    {
+                        "_id": 0
+                    }
 
-                reverse=True
-
-            )[:20]
+                ).limit(20)
+            )
 
         else:
 
-            personalized_books = random.sample(
-                all_books,
-                min(10, len(all_books))
+            personalized_books = list(
+
+                books_collection.find(
+                    {},
+                    {"_id": 0}
+                ).limit(10)
             )
 
     return render(
@@ -532,50 +357,40 @@ def index(request):
 
         "index.html",
 
-     {
+        {
 
-    "all_books": filtered_books,
+            "all_books": filtered_books,
 
-    "sections": sections,
+            "sections": sections,
 
-    "top_local_vibes":
-        sections["top_local_vibes"],
+            "top_local_vibes":
+                sections["top_local_vibes"],
 
-    "youth_bestsellers":
-        sections["youth_bestsellers"],
+            "youth_bestsellers":
+                sections["youth_bestsellers"],
 
-    "manga_books":
-        sections["manga"],
+            "mystery_books":
+                sections["mystery"],
 
-    "mystery_books":
-        sections["mystery"],
+            "leadership_books":
+                sections["leadership"],
 
-    "leadership_books":
-        sections["leadership"],
+            "crime_books":
+                sections["crime"],
 
-    "mythology_books":
-        sections["mythology"],
+            "children_books":
+                sections["children_favorites"],
 
-    "crime_books":
-        sections["crime"],
+            "recently_viewed":
+                recently_viewed,
 
-    "old_age_books":
-        sections["old_age"],
+            "personalized_books":
+                personalized_books,
 
-    "children_books":
-        sections["children_favorites"],
-
-    "struggle_books":
-        sections["struggle_journey"],
-
-    "recently_viewed": recently_viewed,
-
-    "personalized_books": personalized_books,
-
-    "query": query
-}
+            "query":
+                query
+        }
     )
-
 
 # =========================================================
 # REGISTER
@@ -658,7 +473,6 @@ def register_view(request):
 
     }, status=400)
 
-
 # =========================================================
 # LOGIN
 # =========================================================
@@ -719,7 +533,6 @@ def login_view(request):
 
     }, status=400)
 
-
 # =========================================================
 # GUEST LOGIN
 # =========================================================
@@ -771,7 +584,6 @@ def guest_login_view(request):
 
         }, status=400)
 
-
 # =========================================================
 # LOGOUT
 # =========================================================
@@ -782,138 +594,29 @@ def logout_view(request):
 
     return redirect("index")
 
-
 # =========================================================
 # BOOK DETAIL PAGE
 # =========================================================
 
 def book_detail(request, id):
 
-    all_books = format_books(data)
+    book = books_collection.find_one(
 
-    if id < 1 or id > len(all_books):
+        {
+
+            "id": int(id)
+
+        },
+
+        {
+
+            "_id": 0
+        }
+    )
+
+    if not book:
 
         return redirect("/")
-
-    book = all_books[id - 1]
-
-    # =====================================================
-    # USER ACTIVITY TRACKING
-    # =====================================================
-
-    if request.user.is_authenticated:
-
-        try:
-
-            recently_viewed = getattr(
-                request.user,
-                "recently_viewed",
-                []
-            ) or []
-
-            most_visited_books = getattr(
-                request.user,
-                "most_visited_books",
-                {}
-            ) or {}
-
-            most_visited_categories = getattr(
-                request.user,
-                "most_visited_categories",
-                {}
-            ) or {}
-
-            reading_preferences = getattr(
-                request.user,
-                "reading_preferences",
-                []
-            ) or []
-
-            book_data = {
-
-                "id": book["id"],
-
-                "title": book["title"],
-
-                "author": book["author"],
-
-                "image_url": book["image_url"],
-
-                "category": book["category"]
-            }
-
-            # REMOVE DUPLICATE ENTRY
-
-            recently_viewed = [
-
-                item for item in recently_viewed
-
-                if item.get("id") != book["id"]
-            ]
-
-            # INSERT NEW ENTRY
-
-            recently_viewed.insert(0, book_data)
-
-            # TRACK VISITS
-
-            is_new_book = str(book["id"]) not in most_visited_books
-
-            most_visited_books[
-                str(book["id"])
-            ] = (
-
-                most_visited_books.get(
-                    str(book["id"]),
-                    0
-                ) + 1
-            )
-
-            # TRACK CATEGORY
-
-            most_visited_categories[
-                book["category"]
-            ] = (
-
-                most_visited_categories.get(
-                    book["category"],
-                    0
-                ) + 1
-            )
-
-            # TRACK PREFERENCES
-
-            if (
-                book["category"]
-                not in reading_preferences
-            ):
-
-                reading_preferences.append(
-                    book["category"]
-                )
-
-            # SAVE USER DATA
-
-            request.user.recently_viewed = recently_viewed[:20]
-
-            request.user.most_visited_books = most_visited_books
-
-            request.user.most_visited_categories = most_visited_categories
-
-            request.user.reading_preferences = reading_preferences[:10]
-
-            if is_new_book:
-
-                request.user.books_read += 1
-
-            request.user.save()
-
-        except Exception as e:
-
-            print(
-                "Activity tracking error:",
-                e
-            )
 
     return render(
 
@@ -922,162 +625,69 @@ def book_detail(request, id):
         "book_detail.html",
 
         {
-            "book": book
+            "book": book,
+            "user": request.user
         }
     )
 
-def section_page(request, section_name):
-
-    all_books = format_books(data)
-
-    sections = {
-
-        "top_local_vibes":
-            all_books[0:20],
-
-        "youth_bestsellers":
-            filter_by_keywords(
-                all_books,
-                ["young", "youth", "teen", "school"]
-            )[:20],
-
-        "manga":
-            filter_by_keywords(
-                all_books,
-                ["manga", "anime", "comic", "naruto", "one piece"]
-            )[:20],
-
-        "mystery":
-            filter_by_keywords(
-                all_books,
-                ["mystery", "detective", "secret"]
-            )[:20],
-
-        "leadership":
-            filter_by_keywords(
-                all_books,
-                ["leader", "leadership", "management"]
-            )[:20],
-
-        "mythology":
-            filter_by_keywords(
-                all_books,
-                ["mythology", "god", "legend"]
-            )[:20],
-
-        "crime":
-            filter_by_keywords(
-                all_books,
-                ["crime", "killer", "murder"]
-            )[:20],
-
-        "old_age":
-            filter_by_keywords(
-                all_books,
-                ["old", "age", "aging"]
-            )[:20],
-
-        "children_favorites":
-            filter_by_keywords(
-                all_books,
-                ["children", "kids", "child"]
-            )[:20],
-
-        "struggle_journey":
-            filter_by_keywords(
-                all_books,
-                ["struggle", "journey", "life"]
-            )[:20],
-
-        "top_rated":
-            random.sample(
-                all_books,
-                min(50, len(all_books))
-            )
-    }
-
-    books = sections.get(section_name, [])
-
-    return render(
-
-        request,
-
-        "section_page.html",
-
-        {
-            "books": books,
-            "section_name":
-                section_name.replace("_", " ").title()
-        }
-    )
+# =========================================================
+# SECTION PAGE
+# =========================================================
 
 def section_page(request, section_name):
-
-    all_books = format_books(data)
 
     sections = {
 
         "top-local-vibes":
-            all_books[0:20],
+
+            list(
+                books_collection.find(
+                    {},
+                    {"_id": 0}
+                ).limit(20)
+            ),
 
         "youth-bestsellers":
-            filter_by_keywords(
-                all_books,
-                ["young", "youth", "teen", "school"]
-            )[:20],
 
-        "manga-world":
-            filter_by_keywords(
-                all_books,
-                ["manga", "anime", "comic", "naruto", "one piece"]
-            )[:20],
+            fetch_books_by_keywords(
+                ["young", "youth", "teen"]
+            ),
 
         "mystery-vault":
-            filter_by_keywords(
-                all_books,
-                ["mystery", "detective", "secret"]
-            )[:20],
+
+            fetch_books_by_keywords(
+                ["mystery", "detective"]
+            ),
 
         "leadership":
-            filter_by_keywords(
-                all_books,
-                ["leader", "leadership", "management"]
-            )[:20],
+
+            fetch_books_by_keywords(
+                ["leader", "management"]
+            ),
 
         "mythology":
-            filter_by_keywords(
-                all_books,
-                ["mythology", "god", "legend"]
-            )[:20],
+
+            fetch_books_by_keywords(
+                ["mythology", "god"]
+            ),
 
         "crime-chronicles":
-            filter_by_keywords(
-                all_books,
-                ["crime", "killer", "murder"]
-            )[:20],
 
-        "old-age-wisdom":
-            filter_by_keywords(
-                all_books,
-                ["old", "age", "aging"]
-            )[:20],
-
-        "children-favourites":
-            filter_by_keywords(
-                all_books,
-                ["children", "kids", "child"]
-            )[:20],
-
-        "struggle-journeys":
-            filter_by_keywords(
-                all_books,
-                ["struggle", "journey", "life"]
-            )[:20],
+            fetch_books_by_keywords(
+                ["crime", "killer"]
+            ),
 
         "top-rated":
-            random.sample(
-                all_books,
-                min(50, len(all_books))
+
+            list(
+
+                books_collection.find(
+                    {},
+                    {"_id": 0}
+                ).sort(
+                    "rating",
+                    -1
+                ).limit(50)
             )
     }
 
@@ -1091,7 +701,123 @@ def section_page(request, section_name):
 
         {
             "books": books,
+
             "section_name":
                 section_name.replace("-", " ").title()
         }
     )
+
+# =========================================================
+# RATE BOOK API
+# =========================================================
+
+@csrf_exempt
+def rate_book(request):
+
+    if request.method != "POST":
+
+        return JsonResponse({
+            "status": "error",
+            "message": "POST request required"
+        })
+
+    try:
+
+        data = json.loads(request.body)
+
+        book_id = str(data.get("book_id"))
+
+        rating = int(data.get("rating"))
+
+        review = data.get("review", "")
+
+        if not request.user.is_authenticated:
+
+            return JsonResponse({
+                "status": "error",
+                "message": "Please login first"
+            })
+
+        user_id = str(request.user.id)
+
+        # =====================================
+        # SAVE RATING IN MONGODB ONLY
+        # =====================================
+
+        ratings_collection.update_one(
+
+            {
+                "user_id": user_id,
+                "book_id": book_id
+            },
+
+            {
+                "$set": {
+
+                    "rating": rating,
+
+                    "review": review
+                }
+            },
+
+            upsert=True
+        )
+
+        # =====================================
+        # CALCULATE AVG RATING
+        # =====================================
+
+        ratings = list(
+
+            ratings_collection.find({
+
+                "book_id": book_id
+
+            })
+        )
+
+        avg_rating = sum(
+
+            r["rating"]
+
+            for r in ratings
+
+        ) / len(ratings)
+
+        avg_rating = round(avg_rating, 1)
+
+        # =====================================
+        # UPDATE BOOK AVG RATING
+        # =====================================
+
+        books_collection.update_one(
+
+            {
+                "id": int(book_id)
+            },
+
+            {
+                "$set": {
+
+                    "rating": avg_rating
+                }
+            }
+        )
+
+        return JsonResponse({
+
+            "status": "success",
+
+            "message": "Rating submitted successfully!",
+
+            "average_rating": avg_rating
+        })
+
+    except Exception as e:
+
+        return JsonResponse({
+
+            "status": "error",
+
+            "message": str(e)
+        })

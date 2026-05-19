@@ -2,31 +2,45 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 
 
+# =========================================================
+# CUSTOM USER MODEL
+# =========================================================
+
 class DoodleUser(AbstractUser):
-    """
-    Custom User Model
-    """
 
     # =========================
     # USER TYPES
     # =========================
-    is_guest = models.BooleanField(default=False)
+
+    is_guest = models.BooleanField(
+        default=False
+    )
 
     # =========================
     # USER INTERESTS
     # =========================
-    interests = models.JSONField(default=list, blank=True)
+
+    interests = models.JSONField(
+        default=list,
+        blank=True
+    )
 
     # =========================
     # PROFILE STATS
     # =========================
-    coins = models.IntegerField(default=50)
 
-    books_read = models.IntegerField(default=0)
+    coins = models.IntegerField(
+        default=50
+    )
+
+    books_read = models.IntegerField(
+        default=0
+    )
 
     # =========================
     # READING HISTORY
     # =========================
+
     recently_viewed = models.JSONField(
         default=list,
         blank=True
@@ -35,6 +49,7 @@ class DoodleUser(AbstractUser):
     # =========================
     # USER ACTIVITY TRACKING
     # =========================
+
     most_visited_books = models.JSONField(
         default=dict,
         blank=True
@@ -48,6 +63,7 @@ class DoodleUser(AbstractUser):
     # =========================
     # PERSONALIZATION
     # =========================
+
     reading_preferences = models.JSONField(
         default=list,
         blank=True
@@ -71,6 +87,7 @@ class DoodleUser(AbstractUser):
     # =========================
     # LIBRARY SETTINGS
     # =========================
+
     preferred_theme = models.CharField(
         max_length=50,
         default="dark"
@@ -83,6 +100,7 @@ class DoodleUser(AbstractUser):
     # =========================
     # USER METADATA
     # =========================
+
     last_active_section = models.CharField(
         max_length=255,
         blank=True,
@@ -98,18 +116,25 @@ class DoodleUser(AbstractUser):
     # =========================
     # STRING REPRESENTATION
     # =========================
-    def __str__(self):
-        return f"{self.username} ({'Guest' if self.is_guest else 'Member'})"
 
+    def __str__(self):
+
+        return (
+            f"{self.username} "
+            f"({'Guest' if self.is_guest else 'Member'})"
+        )
+
+
+# =========================================================
+# BOOK MODEL
+# =========================================================
 
 class Book(models.Model):
-    """
-    Book Model
-    """
 
     # =========================
     # BASIC DETAILS
     # =========================
+
     title = models.CharField(
         max_length=500
     )
@@ -127,6 +152,7 @@ class Book(models.Model):
     # =========================
     # CATEGORY & CLASSIFICATION
     # =========================
+
     category = models.CharField(
         max_length=255,
         blank=True,
@@ -141,17 +167,18 @@ class Book(models.Model):
 
     language = models.CharField(
         max_length=100,
-        default="English"
+        default="english"
     )
 
     format_type = models.CharField(
         max_length=100,
-        default="Book"
+        default="book"
     )
 
     # =========================
     # MEDIA
     # =========================
+
     image_url = models.URLField(
         max_length=1000,
         blank=True,
@@ -161,6 +188,7 @@ class Book(models.Model):
     # =========================
     # BOOK METADATA
     # =========================
+
     description = models.TextField(
         blank=True,
         null=True
@@ -188,6 +216,7 @@ class Book(models.Model):
     # =========================
     # LIBRARY STATS
     # =========================
+
     total_views = models.IntegerField(
         default=0
     )
@@ -207,6 +236,7 @@ class Book(models.Model):
     # =========================
     # FEATURE FLAGS
     # =========================
+
     is_featured = models.BooleanField(
         default=False
     )
@@ -222,6 +252,7 @@ class Book(models.Model):
     # =========================
     # TIMESTAMPS
     # =========================
+
     created_at = models.DateTimeField(
         auto_now_add=True
     )
@@ -233,5 +264,40 @@ class Book(models.Model):
     # =========================
     # STRING REPRESENTATION
     # =========================
+
     def __str__(self):
+
         return self.title
+
+
+# =========================================================
+# BOOK RATINGS MODEL
+# =========================================================
+
+class BookRating(models.Model):
+
+    user_id = models.CharField(
+        max_length=255
+    )
+
+    book_id = models.CharField(
+        max_length=255
+    )
+
+    rating = models.IntegerField()
+
+    review = models.TextField(
+
+        blank=True,
+
+        null=True
+    )
+
+    created_at = models.DateTimeField(
+
+        auto_now_add=True
+    )
+
+    def __str__(self):
+
+        return f"{self.user_id} - {self.book_id}"

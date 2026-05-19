@@ -171,3 +171,21 @@ body {
     background: #ffe4e6 !important;
     color: #3b0764 !important;
 }
+
+.toast{
+
+    animation: toastSlide .4s ease;
+}
+
+@keyframes toastSlide{
+
+    from{
+        opacity:0;
+        transform:translateY(80px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}

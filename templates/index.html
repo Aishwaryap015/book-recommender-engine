@@ -1188,7 +1188,7 @@ function toggleFilter(filterId) {
 
     {% for book in all_books %}
 
-   <a href="/book/{{ forloop.counter }}/" 
+   <a href="/book/{{ book.id }}/"
    class="block {% if forloop.counter > 10 %}hidden-book hidden{% endif %}">
 
         <img 

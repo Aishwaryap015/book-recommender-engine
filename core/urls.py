@@ -1,25 +1,60 @@
 from django.contrib import admin
 from django.urls import path
+
 from core import views
 
 urlpatterns = [
 
-    path('', views.index, name='index'),
+    path(
+        'admin/',
+        admin.site.urls
+    ),
 
-    path('book/<int:id>/', views.book_detail, name='book_detail'),
+    path(
+        '',
+        views.index,
+        name='index'
+    ),
 
-    path('section/<str:section_name>/',
-         views.section_page,
-         name='section_page'),
+    path(
+        'book/<int:id>/',
+        views.book_detail,
+        name='book_detail'
+    ),
 
-    path('register/', views.register_view, name='register'),
+    path(
+        'section/<str:section_name>/',
+        views.section_page,
+        name='section_page'
+    ),
 
-    path('login/', views.login_view, name='login'),
+    path(
+        'register/',
+        views.register_view,
+        name='register'
+    ),
 
-    path('guest-login/',
-         views.guest_login_view,
-         name='guest_login'),
+    path(
+        'login/',
+        views.login_view,
+        name='login'
+    ),
 
-    path('logout/', views.logout_view, name='logout'),
+    path(
+        'guest-login/',
+        views.guest_login_view,
+        name='guest_login'
+    ),
 
+    path(
+        'rate-book/',
+        views.rate_book,
+        name='rate_book'
+    ),
+
+    path(
+        'logout/',
+        views.logout_view,
+        name='logout'
+    ),
 ]

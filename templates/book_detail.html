@@ -1,8 +1,11 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ book.title }} | BookAI</title>
@@ -43,55 +46,35 @@
             0 0 50px rgba(239,68,68,.15);
         }
 
+        .toast{
+            animation: slideTop .4s ease;
+        }
+
+        @keyframes slideTop{
+
+            from{
+                opacity:0;
+                transform:translateY(100px);
+            }
+
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
     </style>
+
 </head>
 
 <body class="overflow-x-hidden">
-
-<!-- TOP TICKER -->
-
-<div class="w-full bg-slate-950 py-2 overflow-hidden border-b border-white/5 relative flex items-center">
-
-    <div class="absolute left-0 z-20 bg-slate-950 px-6 h-full flex items-center border-r border-white/10">
-
-        <span class="text-red-500 text-[10px] font-black uppercase tracking-[0.3em]">
-            Neural Sync
-        </span>
-
-    </div>
-
-    <div class="flex whitespace-nowrap animate-[ticker_25s_linear_infinite]">
-
-        <p class="text-[11px] font-bold text-white uppercase tracking-[0.2em] flex items-center gap-12 px-12">
-
-            <span>🚀 BookAI Neural Engine Active</span>
-            <span>•</span>
-            <span>⚡ Quantum Reading Experience</span>
-            <span>•</span>
-            <span>🌐 1 Lakh+ Readers Connected</span>
-            <span>•</span>
-            <span>📚 Smart Recommendation System Enabled</span>
-
-        </p>
-
-    </div>
-
-</div>
-
-<style>
-
-@keyframes ticker{
-    0%{transform:translateX(0);}
-    100%{transform:translateX(-50%);}
-}
-
-</style>
 
 <!-- NAVBAR -->
 
 <nav class="glass-nav sticky top-0 z-[500] border-b border-slate-200 px-6 md:px-16 py-4 flex items-center justify-between">
 
     <!-- LOGO -->
+
     <div class="flex items-center gap-3 cursor-pointer"
          onclick="window.location.href='/'">
 
@@ -118,33 +101,99 @@
     </div>
 
     <!-- SEARCH -->
+
     <div class="flex-1 flex justify-center px-6">
 
-       <form method="GET" action="/" class="w-full max-w-2xl relative">
-    <input
-        type="text"
-        name="q"
-        placeholder="Search for ISBN, Book Name..."
-        class="w-full bg-slate-100 border-none rounded-lg py-3 px-12 text-sm font-semibold outline-none focus:ring-2 focus:ring-yellow-400 transition-all"
-    >
+        <form method="GET" action="/" class="w-full max-w-2xl relative">
 
-    <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-30">
-        🔍
-    </span>
-</form>
+            <input
+                type="text"
+                name="q"
+                placeholder="Search for ISBN, Book Name..."
+                class="w-full bg-slate-100 border-none rounded-lg py-3 px-12 text-sm font-semibold outline-none focus:ring-2 focus:ring-yellow-400 transition-all"
+            >
+
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-30">
+                🔍
+            </span>
+
+        </form>
 
     </div>
 
     <!-- RIGHT -->
+
     <div class="flex items-center justify-center gap-5 min-w-[170px]">
+
+        <!-- GIFT -->
 
         <button class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors text-xl rounded-full hover:bg-slate-100">
             🎁
         </button>
 
-        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white font-black text-lg shadow-xl">
-            U
+        <!-- PROFILE -->
+
+        {% if user.is_authenticated %}
+
+        <div class="relative group">
+
+            <div class="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white font-black text-lg shadow-xl cursor-pointer">
+
+                {% if user.first_name and user.last_name %}
+
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+
+                {% elif user.first_name %}
+
+                    {{ user.first_name|slice:":2"|upper }}
+
+                {% else %}
+
+                    {{ user.username|slice:":2"|upper }}
+
+                {% endif %}
+
+            </div>
+
+            <!-- DROPDOWN -->
+
+            <div class="absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-2xl border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 overflow-hidden">
+
+                <div class="px-5 py-4 border-b border-slate-100">
+
+                    <p class="font-black text-slate-900 text-sm">
+                        {{ user.username }}
+                    </p>
+
+                    <p class="text-xs text-slate-400">
+                        Logged In
+                    </p>
+
+                </div>
+
+                <a href="/logout/"
+                   class="block px-5 py-4 text-sm font-bold text-red-500 hover:bg-red-50 transition-all">
+
+                    Logout
+
+                </a>
+
+            </div>
+
         </div>
+
+        {% else %}
+
+        <a href="/"
+           class="bg-red-500 text-white px-5 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-600 transition-all">
+
+            Login
+
+        </a>
+
+        {% endif %}
+
+        <!-- BACK -->
 
         <a href="/"
            class="bg-slate-900 text-white px-5 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-500 transition-all">
@@ -249,7 +298,81 @@
 
             <!-- BUTTONS -->
 
-            <div class="flex flex-wrap gap-4">
+          <!-- RATING SYSTEM -->
+
+<div class="mb-8 bg-white rounded-3xl p-6 shadow-xl border border-slate-200">
+
+    <h3 class="text-xl font-black mb-5 text-slate-900">
+        Rate This Book
+    </h3>
+
+    <!-- STARS -->
+
+    <div class="flex gap-3 mb-6">
+
+        <button
+            onclick="setRating(1)"
+            id="star1"
+            class="text-4xl text-gray-300 hover:scale-125 transition-all"
+        >
+            ★
+        </button>
+
+        <button
+            onclick="setRating(2)"
+            id="star2"
+            class="text-4xl text-gray-300 hover:scale-125 transition-all"
+        >
+            ★
+        </button>
+
+        <button
+            onclick="setRating(3)"
+            id="star3"
+            class="text-4xl text-gray-300 hover:scale-125 transition-all"
+        >
+            ★
+        </button>
+
+        <button
+            onclick="setRating(4)"
+            id="star4"
+            class="text-4xl text-gray-300 hover:scale-125 transition-all"
+        >
+            ★
+        </button>
+
+        <button
+            onclick="setRating(5)"
+            id="star5"
+            class="text-4xl text-gray-300 hover:scale-125 transition-all"
+        >
+            ★
+        </button>
+
+    </div>
+
+    <!-- REVIEW -->
+
+    <textarea
+        id="reviewInput"
+        placeholder="Write your review (optional)..."
+        class="w-full h-32 rounded-2xl border border-slate-300 p-4 outline-none focus:ring-2 focus:ring-red-400 resize-none mb-5"
+    ></textarea>
+
+    <!-- SUBMIT -->
+
+    <button
+        onclick="submitRating()"
+        class="bg-red-500 hover:bg-red-600 text-white px-8 py-3 rounded-2xl font-black shadow-lg transition-all hover:scale-105"
+    >
+
+        Submit Rating
+
+    </button>
+
+</div>
+            <!-- <div class="flex flex-wrap gap-4">
 
                 <button class="bg-red-500 hover:bg-red-600 text-white px-10 py-4 rounded-2xl font-black shadow-2xl transition-all hover:scale-105">
 
@@ -263,7 +386,7 @@
 
                 </button>
 
-            </div>
+            </div> -->
 
             <!-- EXTRA STATS -->
 
@@ -376,6 +499,179 @@
     </div>
 
 </footer>
+ <!-- TOAST -->
+
+<div
+    id="toast"
+    class="hidden fixed bottom-8 right-8 z-[99999] bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl border border-white/10 font-black text-sm toast"
+>
+
+    Success
+
+</div>
+
+<script>
+
+let selectedRating = 0;
+
+function setRating(rating) {
+
+    selectedRating = rating;
+
+    for (let i = 1; i <= 5; i++) {
+
+        const star =
+            document.getElementById(`star${i}`);
+
+        if (i <= rating) {
+
+            star.classList.remove("text-gray-300");
+
+            star.classList.add("text-yellow-400");
+
+        } else {
+
+            star.classList.remove("text-yellow-400");
+
+            star.classList.add("text-gray-300");
+        }
+    }
+}
+
+/* ========================================= */
+/* TOAST FUNCTION */
+/* ========================================= */
+
+function showToast(message, success=true) {
+
+    const toast =
+        document.getElementById("toast");
+
+    toast.innerText = message;
+
+    toast.classList.remove("hidden");
+
+    if(success){
+
+        toast.classList.remove(
+            "bg-red-500"
+        );
+
+        toast.classList.add(
+            "bg-emerald-500"
+        );
+
+    } else {
+
+        toast.classList.remove(
+            "bg-emerald-500"
+        );
+
+        toast.classList.add(
+            "bg-red-500"
+        );
+    }
+
+    setTimeout(() => {
+
+        toast.classList.add("hidden");
+
+    }, 3000);
+}
+
+/* ========================================= */
+/* SUBMIT RATING */
+/* ========================================= */
+
+async function submitRating() {
+
+    try {
+
+        if (selectedRating === 0) {
+
+            showToast(
+                "Please select a rating ⭐",
+                false
+            );
+
+            return;
+        }
+
+        const review = document
+            .getElementById("reviewInput")
+            .value;
+
+        const response = await fetch(
+
+            "/rate-book/",
+
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json",
+                },
+
+                body: JSON.stringify({
+
+                    book_id:
+                        "{{ book.id }}",
+
+                    rating:
+                        selectedRating,
+
+                    review:
+                        review
+                })
+            }
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Server error"
+            );
+        }
+
+        const data =
+            await response.json();
+
+        if (data.status === "success") {
+
+            showToast(
+                "❤️ Thanks for rating this book!"
+            );
+
+            document
+                .getElementById(
+                    "reviewInput"
+                ).value = "";
+
+        } else {
+
+            showToast(
+
+                data.message ||
+                "Something went wrong",
+
+                false
+            );
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        showToast(
+            "❌ Error submitting rating",
+            false
+        );
+    }
+}
+
+</script>
+
 
 </body>
 </html>
