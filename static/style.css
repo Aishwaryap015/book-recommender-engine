@@ -189,3 +189,138 @@ body {
         transform:translateY(0);
     }
 }
+/* =========================================
+RECOMMENDED BOOKS
+========================================= */
+
+.recommended-section {
+
+    margin-top: 60px;
+    padding: 20px;
+}
+
+.recommended-title {
+
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.recommended-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+
+    gap: 25px;
+}
+
+.recommended-card {
+
+    text-decoration: none;
+    color: black;
+
+    background: white;
+
+    border-radius: 20px;
+
+    padding: 15px;
+
+    box-shadow:
+        0 4px 12px rgba(0,0,0,0.08);
+
+    transition: 0.3s ease;
+}
+
+.recommended-card:hover {
+
+    transform: translateY(-6px);
+}
+
+.recommended-image {
+
+    width: 100%;
+    height: 260px;
+
+    object-fit: cover;
+
+    border-radius: 15px;
+}
+
+.recommended-card h4 {
+
+    margin-top: 12px;
+    font-size: 16px;
+}
+
+.recommended-card p {
+
+    color: #666;
+    font-size: 14px;
+}
+/* =====================================
+RECOMMENDATION SECTION
+===================================== */
+
+.recommendation-section {
+
+    margin-top: 50px;
+    padding: 20px;
+}
+
+.recommendation-scroll {
+
+    display: flex;
+    overflow-x: auto;
+    gap: 20px;
+
+    padding: 15px 0;
+
+    scroll-behavior: smooth;
+}
+
+.recommendation-scroll::-webkit-scrollbar {
+
+    height: 8px;
+}
+
+.recommendation-card {
+
+    min-width: 180px;
+
+    background: white;
+
+    border-radius: 18px;
+
+    padding: 12px;
+
+    text-decoration: none;
+    color: black;
+
+    box-shadow:
+        0 4px 10px rgba(0,0,0,0.08);
+
+    transition: .3s;
+}
+
+.recommendation-card:hover {
+
+    transform: translateY(-5px);
+}
+
+.recommendation-card img {
+
+    width: 100%;
+    height: 240px;
+
+    object-fit: cover;
+
+    border-radius: 12px;
+}
+
+.recommendation-card h4 {
+
+    margin-top: 10px;
+    font-size: 15px;
+}

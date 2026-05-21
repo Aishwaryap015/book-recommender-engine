@@ -22,7 +22,18 @@
 
         .glass-nav { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
         
-        .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+      .line-clamp-1 {
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 1;
+
+    line-clamp: 1;
+
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
     </style>
 </head>
 <body class="overflow-x-hidden">
@@ -1817,6 +1828,46 @@ Add to Reading List
         </div>
     </div>
 </section>
+{% if recommended_books %}
+
+<section class="recommendation-section">
+
+    <h2>
+        Books You May Like
+    </h2>
+
+    <p>
+        Because you visited
+        <strong>
+            {{ visited_book }}
+        </strong>
+    </p>
+
+    <div class="recommendation-scroll">
+
+        {% for book in recommended_books %}
+
+        <a href="/book/{{ book.id }}/"
+           class="recommendation-card">
+
+            <img
+                src="{{ book.image_url }}"
+                alt="{{ book.title }}"
+            >
+
+            <h4>
+                {{ book.title }}
+            </h4>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
 <!-- REARRANGED PREMIUM FOOTER -->
 <footer class="bg-[#FFD700] text-slate-900 pt-12 pb-6 px-6 md:px-16 mt-12 border-t border-black/5">
     <div class="max-w-7xl mx-auto">

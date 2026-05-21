@@ -1,3 +1,4 @@
+from .recommender import BookRecommender
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.contrib.auth import (
@@ -21,11 +22,15 @@ User = get_user_model()
 
 client = MongoClient("mongodb://localhost:27017/")
 
-db = client["bookai"]
+# Your actual MongoDB database name
+db = client["book_recommender_db"]
 
-books_collection = db["books"]
+# Your actual collection name
+books_collection = db["core_book"]
 
-ratings_collection = db["book_ratings"]
+ratings_collection = db["ratings"]
+
+recommender = BookRecommender()
 
 # =========================================================
 # FILTER HELPER
@@ -351,6 +356,51 @@ def index(request):
                 ).limit(10)
             )
 
+# ==================================
+# HOMEPAGE RECOMMENDATIONS
+# ==================================
+
+    recommended_books = []
+
+    visited_book = request.session.get(
+        "last_visited_book"
+    )
+
+    if visited_book:
+
+        recommendations = (
+            recommender.get_recommendations(
+                book_title=visited_book,
+                num_books=8
+            )
+        )
+
+        for title in recommendations:
+
+            rec_book = (
+                books_collection.find_one(
+                    {
+                        "title": title
+                    },
+                    {
+                        "_id": 0
+                    }
+                )
+            )
+
+            if rec_book:
+
+                rec_book["image_url_l"] = (
+                    rec_book.get(
+                        "image_url",
+                        ""
+                    )
+                )
+
+                recommended_books.append(
+                    rec_book
+                )
+
     return render(
 
         request,
@@ -359,38 +409,38 @@ def index(request):
 
         {
 
-            "all_books": filtered_books,
+            "all_books":
+                filtered_books,
 
-            "sections": sections,
+            "recommended_books":
+                recommended_books,
 
-            "top_local_vibes":
-                sections["top_local_vibes"],
-
-            "youth_bestsellers":
-                sections["youth_bestsellers"],
-
-            "mystery_books":
-                sections["mystery"],
-
-            "leadership_books":
-                sections["leadership"],
-
-            "crime_books":
-                sections["crime"],
-
-            "children_books":
-                sections["children_favorites"],
-
-            "recently_viewed":
-                recently_viewed,
-
-            "personalized_books":
-                personalized_books,
+            "visited_book":
+                visited_book,
 
             "query":
-                query
+                query,
+
+            "category":
+                category,
+
+            "author":
+                author,
+
+            "language":
+                language,
+
+            "format":
+                format_type,
+
+            "subcategory":
+                subcategory,
+
+            "section":
+                section,
         }
     )
+
 
 # =========================================================
 # REGISTER
@@ -403,34 +453,51 @@ def register_view(request):
 
         try:
 
-            payload = json.loads(request.body)
+            payload = json.loads(
+                request.body
+            )
 
-            email = payload.get("email")
+            email = payload.get(
+                "email"
+            )
 
-            password = payload.get("pass")
+            password = payload.get(
+                "pass"
+            )
 
-            first_name = payload.get("first", "")
+            first_name = payload.get(
+                "first",
+                ""
+            )
 
-            last_name = payload.get("last", "")
+            last_name = payload.get(
+                "last",
+                ""
+            )
 
             if not email or not password:
 
                 return JsonResponse({
 
-                    "status": "error",
+                    "status":
+                        "error",
 
                     "message":
                         "Email and password are required"
 
                 }, status=400)
 
-            if User.objects.filter(email=email).exists():
+            if User.objects.filter(
+                email=email
+            ).exists():
 
                 return JsonResponse({
 
-                    "status": "error",
+                    "status":
+                        "error",
 
-                    "message": "Email already exists"
+                    "message":
+                        "Email already exists"
 
                 }, status=400)
 
@@ -447,11 +514,15 @@ def register_view(request):
                 last_name=last_name
             )
 
-            login(request, user)
+            login(
+                request,
+                user
+            )
 
             return JsonResponse({
 
-                "status": "success",
+                "status":
+                    "success",
 
                 "initials":
                     user.username[:2].upper()
@@ -461,18 +532,20 @@ def register_view(request):
 
             return JsonResponse({
 
-                "status": "error",
+                "status":
+                    "error",
 
-                "message": str(e)
+                "message":
+                    str(e)
 
             }, status=400)
 
     return JsonResponse({
 
-        "status": "error"
+        "status":
+            "error"
 
     }, status=400)
-
 # =========================================================
 # LOGIN
 # =========================================================
@@ -600,36 +673,93 @@ def logout_view(request):
 
 def book_detail(request, id):
 
+    global recommender
+
+    if recommender is None:
+        recommender = BookRecommender()
+
     book = books_collection.find_one(
-
         {
-
             "id": int(id)
-
         },
-
         {
-
             "_id": 0
         }
     )
 
     if not book:
-
         return redirect("/")
 
+    # ==================================
+    # GET BOOK TITLE + ISBN
+    # ==================================
+
+    book_title = book.get("title", "")
+    # Save last visited book
+    request.session[
+    "last_visited_book"
+] = book_title
+
+    
+    book_isbn = book.get("isbn", "")
+    print("\nBOOK TITLE:", book_title)
+    print("BOOK ISBN:", book_isbn)
+
+    # ==================================
+    # GET RECOMMENDATIONS
+    # ==================================
+
+    recommended_titles = (
+    recommender.get_recommendations(
+        book_title=book_title,
+        book_isbn=book_isbn,
+        num_books=8
+    )
+)
+
+    # ==================================
+    # FETCH FULL BOOK DATA
+    # ==================================
+
+    recommended_books = []
+
+    for title in recommended_titles:
+
+        recommended_book = (
+            books_collection.find_one(
+                {
+    "title": title
+},
+                {
+                    "_id": 0
+                }
+            )
+        )
+
+        if recommended_book:
+
+            # Fix image key for Django template
+            recommended_book["image_url_l"] = (
+    recommended_book.get(
+        "image_url",
+        ""
+    )
+)
+
+            recommended_books.append(
+                recommended_book
+            )
+        
     return render(
-
         request,
-
         "book_detail.html",
-
         {
             "book": book,
+            "recommended_books": recommended_books,
             "user": request.user
+            
         }
     )
-
 # =========================================================
 # SECTION PAGE
 # =========================================================
@@ -711,38 +841,31 @@ def section_page(request, section_name):
 # RATE BOOK API
 # =========================================================
 
+from bson import ObjectId
+
 @csrf_exempt
 def rate_book(request):
 
     if request.method != "POST":
-
         return JsonResponse({
             "status": "error",
             "message": "POST request required"
         })
 
     try:
-
         data = json.loads(request.body)
 
         book_id = str(data.get("book_id"))
-
         rating = int(data.get("rating"))
-
         review = data.get("review", "")
 
         if not request.user.is_authenticated:
-
             return JsonResponse({
                 "status": "error",
                 "message": "Please login first"
             })
 
         user_id = str(request.user.id)
-
-        # =====================================
-        # SAVE RATING IN MONGODB ONLY
-        # =====================================
 
         ratings_collection.update_one(
 
@@ -753,15 +876,30 @@ def rate_book(request):
 
             {
                 "$set": {
-
+                    "user_id": user_id,
+                    "book_id": book_id,
                     "rating": rating,
-
                     "review": review
+                },
+
+                "$setOnInsert": {
+                    "_id": str(ObjectId())
                 }
             },
 
             upsert=True
         )
+
+        return JsonResponse({
+            "status": "success",
+            "message": "Rating submitted successfully"
+        })
+
+    except Exception as e:
+        return JsonResponse({
+            "status": "error",
+            "message": str(e)
+        })
 
         # =====================================
         # CALCULATE AVG RATING

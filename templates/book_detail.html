@@ -245,9 +245,9 @@
             <div class="bg-white rounded-[2rem] p-8 shadow-2xl border border-slate-200 book-glow">
 
                 <img
-                    src="{{ book.image_url }}"
-                    alt="{{ book.title }}"
-                    class="w-full max-w-[380px] h-[560px] object-contain rounded-2xl"
+                    src="{{ rec_book.image_url_l }}"
+                    alt="{{ rec_book.title }}"
+                    class="recommended-image"
                 >
 
             </div>
@@ -671,7 +671,51 @@ async function submitRating() {
 }
 
 </script>
+<!-- ========================================= -->
+<!-- ========================================= -->
+<!-- RECOMMENDED BOOKS -->
+<!-- ========================================= -->
 
+<section class="recommendation-section">
+
+    <h2 class="recommended-title">
+        Recommended For You
+    </h2>
+
+    <div class="recommendation-scroll">
+
+        {% for rec_book in recommended_books %}
+
+        <a href="/book/{{ rec_book.id }}/"
+           class="recommendation-card">
+
+            <img
+                src="{{ rec_book.image_url_l }}"
+                alt="{{ rec_book.title }}"
+                class="recommended-image"
+            >
+
+            <h4>
+                {{ rec_book.title }}
+            </h4>
+
+            <p>
+                {{ rec_book.author }}
+            </p>
+
+        </a>
+
+        {% empty %}
+
+        <p>
+            No recommendations available.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
 
 </body>
 </html>
